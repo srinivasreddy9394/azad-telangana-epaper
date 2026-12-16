@@ -1,333 +1,380 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ఆజాద్ తెలంగాణ (AZAD TELANGANA) — ఈ-పేపర్</title>
+  <title>AZAD TELANGANA — E-Paper</title>
+  <meta property="og:title" content="AZAD TELANGANA E-Paper" />
+  <meta property="og:description" content="Read AZAD TELANGANA daily e-paper, crop news clips, download and share." />
+  <meta property="og:type" content="website" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --primary: #8b0000;
       --accent: #d4af37;
       --bg: #eef2f5;
+      --bar-bg: #111827;
       --paper: #ffffff;
       --ink: #111827;
       --muted: #4b5563;
-      --border: #d1d5db;
+      --border: #cbd5e1;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Noto Sans Telugu", "Mandali", "Ramabhadra", system-ui, -apple-system, sans-serif;
+      font-family: "Noto Sans Telugu", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
     }
 
-    .topbar {
-      background: #111827;
-      color: #fff;
-      padding: 8px 16px;
+    /* Fixed Top Options Bar (Never zooms or gets hidden) */
+    .options-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 54px;
+      background: var(--bar-bg);
+      color: #ffffff;
+      padding: 6px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .brand-mini {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
+      z-index: 999;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
-    .badge-live {
-      background: var(--primary);
-      color: #fff;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .brand-title {
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      white-space: nowrap;
     }
 
-    .controls {
+    .bar-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
-    input[type="date"], button {
-      font-family: inherit;
-      font-size: 13px;
+    .bar-actions input[type="date"],
+    .bar-actions button {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
       padding: 6px 10px;
-      border-radius: 6px;
+      border-radius: 5px;
       border: 1px solid #374151;
       background: #1f2937;
-      color: #fff;
+      color: #ffffff;
       cursor: pointer;
+      line-height: 1.2;
     }
 
-    button:hover { background: #374151; }
-    button.active { background: var(--primary); border-color: var(--accent); font-weight: 700; }
-    button.gold { background: var(--accent); color: #111827; border-color: var(--accent); font-weight: 700; }
-
-    .container {
-      max-width: 1100px;
-      margin: 18px auto;
-      padding: 0 12px 40px;
+    .bar-actions button:hover {
+      background: #374151;
     }
 
-    .masthead {
+    .bar-actions button.active {
+      background: var(--primary);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .bar-actions button.crop-btn {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Main Newspaper Stage (~70% prominent page view) */
+    .paper-stage {
+      padding-top: 66px;
+      padding-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .page-viewport {
+      width: min(72vw, 960px);
+      min-width: 310px;
+      max-height: 76vh;
+      overflow: auto;
       background: var(--paper);
       border: 1px solid var(--border);
-      border-top: 5px solid var(--primary);
-      padding: 14px 18px;
-      text-align: center;
-      margin-bottom: 12px;
       border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      position: relative;
     }
 
-    .masthead-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
+    .zoom-inner {
+      width: 100%;
+      transform-origin: top left;
+      transition: transform 0.15s ease;
+      position: relative;
     }
 
-    .paper-title-te {
-      font-size: clamp(28px, 5vw, 44px);
-      font-weight: 900;
-      color: var(--primary);
-      line-height: 1.15;
-    }
-
-    .paper-title-en {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      color: var(--ink);
-      margin-top: 2px;
-    }
-
-    .masthead-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #e5e7eb;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .page-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #fff;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-bottom: 12px;
-    }
-
-    .page-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .page-btn {
-      background: #f3f4f6;
-      color: var(--ink);
-      border: 1px solid #d1d5db;
-      padding: 5px 12px;
-      border-radius: 5px;
-      font-weight: 600;
-    }
-
-    .page-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .viewer-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
-    }
-
-    .crop-hint {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-
-    .canvas-wrap {
+    .canvas-container {
       position: relative;
       width: 100%;
-      overflow: hidden;
-      border: 1px solid #e5e7eb;
-      background: #fff;
     }
 
-    canvas#epaperCanvas {
+    canvas#newspaperCanvas {
       display: block;
       width: 100%;
       height: auto;
     }
 
-    .selection-box {
+    .crop-box {
       position: absolute;
       border: 2px dashed var(--primary);
-      background: rgba(139, 0, 0, 0.12);
-      pointer-events: none;
+      background: rgba(139, 0, 0, 0.14);
       display: none;
+      pointer-events: none;
     }
 
-    .modal-backdrop {
+    /* Clip Dedicated View when opening a shared ?clip= link */
+    .shared-clip-banner {
+      display: none;
+      width: min(72vw, 960px);
+      min-width: 310px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .shared-clip-banner.visible {
+      display: block;
+    }
+
+    .shared-clip-banner img {
+      max-width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+
+    /* Modals */
+    .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.65);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      padding: 14px;
+      z-index: 1200;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal.open {
+      display: flex;
+    }
 
-    .modal-card {
-      background: #fff;
+    .modal-box {
+      background: #ffffff;
       width: 100%;
-      max-width: 680px;
+      max-width: 640px;
       border-radius: 8px;
       overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    .modal-head {
+    .modal-header {
       background: var(--primary);
-      color: #fff;
-      padding: 12px 16px;
+      color: #ffffff;
+      padding: 10px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       font-weight: 700;
+      font-size: 14px;
     }
 
     .modal-body {
-      padding: 16px;
-      max-height: 70vh;
+      padding: 14px;
+      max-height: 68vh;
       overflow: auto;
+      background: #f8fafc;
       text-align: center;
-      background: #f3f4f6;
     }
 
-    .modal-body img { max-width: 100%; border: 1px solid #cbd5e1; background: #fff; }
+    .modal-body img {
+      max-width: 100%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
 
-    .modal-actions {
-      padding: 12px 16px;
-      background: #fff;
-      border-top: 1px solid #e5e7eb;
+    .share-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      justify-content: flex-end;
+      justify-content: center;
+      margin-top: 12px;
     }
 
-    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; }
-    .btn-secondary { background: #e5e7eb; color: #111827; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; }
+    .share-btn {
+      padding: 7px 12px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #111827;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .share-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .modal-footer {
+      padding: 10px 14px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-dark {
+      background: #111827;
+      color: #ffffff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .btn-red {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
 
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 16px;
+      right: 16px;
       background: #111827;
-      color: #fff;
-      padding: 10px 16px;
+      color: #ffffff;
+      padding: 9px 14px;
       border-radius: 6px;
-      font-size: 13px;
-      z-index: 200;
+      font-size: 12.5px;
+      font-family: system-ui, sans-serif;
       display: none;
+      z-index: 1500;
     }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <div class="brand-mini">
-      <span class="badge-live">E-PAPER</span>
-      <span>ఆజాద్ తెలంగాణ</span>
+  <!-- Clean Fixed Top Bar (English controls only) -->
+  <header class="options-bar" id="optionsBar">
+    <div class="brand-title">AZAD TELANGANA</div>
+    <div class="bar-actions">
+      <input type="date" id="calendarInput" aria-label="Calendar" />
+      <button type="button" id="zoomOutBtn" title="Zoom Out Page">-</button>
+      <button type="button" id="zoomBtn" title="Zoom Page">Zoom (100%)</button>
+      <button type="button" id="zoomInBtn" title="Zoom In Page">+</button>
+      <button type="button" id="cropBtn" class="crop-btn">Crop</button>
+      <button type="button" id="shareBtn">Share</button>
+      <button type="button" id="downloadBtn">Download</button>
+      <button type="button" id="linkBtn">Link</button>
     </div>
-    <div class="controls">
-      <input type="date" id="editionDate" />
-      <button id="cropModeBtn" class="gold">✂️ క్లిప్ కట్ / క్రాప్</button>
-      <button id="copyLinkBtn">🔗 లింక్ కాపీ</button>
-      <button id="sharePageBtn">📤 షేర్</button>
-    </div>
-  </div>
+  </header>
 
-  <div class="container">
-    <header class="masthead">
-      <div class="masthead-top">
-        <span>తెలంగాణ దినపత్రిక</span>
-        <span id="statusText">తనిఖీ చేస్తోంది...</span>
+  <!-- Main Stage -->
+  <main class="paper-stage">
+    <!-- Shown only when someone opens a shared ?clip=... link -->
+    <section class="shared-clip-banner" id="sharedClipSection">
+      <div style="font-weight:700; font-size:14px; color:#8b0000;">AZAD TELANGANA — Shared Clip</div>
+      <img id="sharedClipImage" alt="Shared Clip" />
+      <div class="share-grid">
+        <button type="button" class="btn-red" id="downloadSharedClipBtn">Download Clip</button>
+        <button type="button" class="btn-dark" id="openFullPaperBtn">Open Full Paper</button>
       </div>
-      <div class="paper-title-te">ఆజాద్ తెలంగాణ</div>
-      <div class="paper-title-en">AZAD TELANGANA</div>
-      <div class="masthead-meta">
-        <span id="metaDate">తేదీ: -</span>
-        <span id="metaPage">పేజీ: -</span>
-      </div>
-    </header>
+    </section>
 
-    <div class="page-strip">
-      <div class="page-buttons" id="pageButtons"></div>
-      <div style="display:flex; gap:6px;">
-        <button class="page-btn" id="prevPageBtn">◀ మునుపటి</button>
-        <button class="page-btn" id="nextPageBtn">తదుపరి ▶</button>
-      </div>
-    </div>
-
-    <div class="viewer-box">
-      <div class="crop-hint" id="hintText">
-        క్లిప్ కట్ చేయడానికి పైన <b>"✂️ క్లిప్ కట్ / క్రాప్"</b> నొక్కి, వార్త భాగాన్ని లాగండి. కట్ చేసిన క్లిప్‌పై <b>ఆజాద్ తెలంగాణ</b> పేరు, తేదీ వస్తాయి.
-      </div>
-      <div class="canvas-wrap" id="canvasWrap">
-        <canvas id="epaperCanvas" width="1000" height="1250"></canvas>
-        <div class="selection-box" id="selectionBox"></div>
+    <!-- Newspaper Page Viewport (~70% prominent view) -->
+    <div class="page-viewport" id="pageViewport">
+      <div class="zoom-inner" id="zoomInner">
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="newspaperCanvas" width="1000" height="1350"></canvas>
+          <div class="crop-box" id="cropBox"></div>
+        </div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <div class="modal-backdrop" id="clipModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <span>ఆజాద్ తెలంగాణ — వార్త క్లిప్</span>
-        <button class="btn-secondary" id="closeModalBtn" style="padding:4px 10px;">✕</button>
+  <!-- Clip Preview Modal -->
+  <div class="modal" id="clipModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>AZAD TELANGANA — Clip</span>
+        <button type="button" class="btn-dark" id="closeClipModal">✕</button>
       </div>
       <div class="modal-body">
-        <img id="clippedImg" alt="Clipped News" />
+        <img id="clipPreviewImg" alt="Cropped Clip" />
+        <div class="share-grid">
+          <a class="share-btn" id="waClipShare" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="share-btn" id="fbClipShare" target="_blank" rel="noopener">Facebook</a>
+          <a class="share-btn" id="xClipShare" target="_blank" rel="noopener">X</a>
+          <a class="share-btn" id="tgClipShare" target="_blank" rel="noopener">Telegram</a>
+          <button type="button" class="share-btn" id="copyClipLinkBtn">Copy Clip Link</button>
+        </div>
       </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="copyClipLinkBtn">🔗 లింక్ కాపీ</button>
-        <button class="btn-secondary" id="shareClipBtn">📤 షేర్</button>
-        <button class="btn-primary" id="downloadClipBtn">⬇️ డౌన్‌లోడ్</button>
+      <div class="modal-footer">
+        <button type="button" class="btn-dark" id="shareClipNativeBtn">Share</button>
+        <button type="button" class="btn-red" id="downloadClipBtn">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share & Social Modal -->
+  <div class="modal" id="shareModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Share AZAD TELANGANA</span>
+        <button type="button" class="btn-dark" id="closeShareModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="shareTargetLabel" style="font-size:13px; color:#334155; font-weight:600;"></p>
+        <div class="share-grid">
+          <a class="share-btn" id="waShareLink" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="share-btn" id="fbShareLink" target="_blank" rel="noopener">Facebook</a>
+          <a class="share-btn" id="xShareLink" target="_blank" rel="noopener">X</a>
+          <a class="share-btn" id="tgShareLink" target="_blank" rel="noopener">Telegram</a>
+          <button type="button" class="share-btn" id="copyModalLinkBtn">Copy Link</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-dark" id="nativeShareBtn">More Apps</button>
       </div>
     </div>
   </div>
@@ -337,343 +384,402 @@
   <script>
     const SUPABASE_URL = "https://enaqajerhspcqfwusxcx.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuYXFhamVyaHNwY3Fmd3VzeGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY0OTQ2NjksImV4cCI6MjA4MjA3MDY2OX0.9D7i936o_2g3vX0H9X8y7Z6W5v4U3t2S1r0Q9p8O7n6";
-
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    const canvas = document.getElementById("epaperCanvas");
+    const calendarInput = document.getElementById("calendarInput");
+    const pageViewport = document.getElementById("pageViewport");
+    const zoomInner = document.getElementById("zoomInner");
+    const canvasContainer = document.getElementById("canvasContainer");
+    const canvas = document.getElementById("newspaperCanvas");
     const ctx = canvas.getContext("2d");
-    const canvasWrap = document.getElementById("canvasWrap");
-    const selectionBox = document.getElementById("selectionBox");
-    const dateInput = document.getElementById("editionDate");
-    const pageButtonsEl = document.getElementById("pageButtons");
-    const statusText = document.getElementById("statusText");
-    const metaDate = document.getElementById("metaDate");
-    const metaPage = document.getElementById("metaPage");
-    const hintText = document.getElementById("hintText");
-    const clipModal = document.getElementById("clipModal");
-    const clippedImg = document.getElementById("clippedImg");
-    const toastEl = document.getElementById("toast");
+    const cropBox = document.getElementById("cropBox");
 
-    let currentPage = 1;
-    let totalPages = 0;
-    let publishedStories = [];
-    let cropMode = false;
-    let isDragging = false;
-    let startX = 0, startY = 0;
-    let currentClipDataUrl = "";
+    const zoomBtn = document.getElementById("zoomBtn");
+    const zoomInBtn = document.getElementById("zoomInBtn");
+    const zoomOutBtn = document.getElementById("zoomOutBtn");
+    const cropBtn = document.getElementById("cropBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const linkBtn = document.getElementById("linkBtn");
+
+    const clipModal = document.getElementById("clipModal");
+    const clipPreviewImg = document.getElementById("clipPreviewImg");
+    const shareModal = document.getElementById("shareModal");
+    const shareTargetLabel = document.getElementById("shareTargetLabel");
+    const toast = document.getElementById("toast");
 
     const todayStr = new Date().toISOString().split("T")[0];
-    dateInput.value = todayStr;
+    calendarInput.value = todayStr;
+
+    let zoomScale = 1.0;
+    let cropActive = false;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let publishedItems = [];
+    let currentClipDataUrl = "";
+    let currentClipUrl = "";
 
     function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.style.display = "block";
+      toast.textContent = msg;
+      toast.style.display = "block";
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2500);
+      window.__toastTimer = setTimeout(() => { toast.style.display = "none"; }, 2200);
     }
 
-    function updateUrlParams() {
-      const url = new URL(window.location.href);
-      url.searchParams.set("date", dateInput.value);
-      url.searchParams.set("page", currentPage);
-      window.history.replaceState({}, "", url.toString());
+    function applyZoom(newScale) {
+      zoomScale = Math.max(0.75, Math.min(2.5, Number(newScale.toFixed(2))));
+      zoomInner.style.transform = `scale(${zoomScale})`;
+      zoomBtn.textContent = `Zoom (${Math.round(zoomScale * 100)}%)`;
     }
 
-    function renderPageButtons() {
-      pageButtonsEl.innerHTML = "";
-      if (totalPages <= 0) {
-        metaPage.textContent = "పేజీ: పబ్లిష్ కాలేదు";
-        return;
-      }
-      if (currentPage > totalPages) currentPage = 1;
-      metaPage.textContent = `పేజీ: ${currentPage} / ${totalPages}`;
+    zoomBtn.onclick = () => {
+      if (zoomScale < 1.25) applyZoom(1.5);
+      else if (zoomScale < 1.75) applyZoom(2.0);
+      else applyZoom(1.0);
+    };
 
-      for (let p = 1; p <= totalPages; p++) {
-        const btn = document.createElement("button");
-        btn.className = "page-btn" + (p === currentPage ? " active" : "");
-        btn.textContent = `పేజీ ${p}`;
-        btn.onclick = () => {
-          currentPage = p;
-          updateUrlParams();
-          renderPageButtons();
-          drawPage();
-        };
-        pageButtonsEl.appendChild(btn);
-      }
-    }
+    zoomInBtn.onclick = () => applyZoom(zoomScale + 0.25);
+    zoomOutBtn.onclick = () => applyZoom(zoomScale - 0.25);
 
     function wrapText(context, text, x, y, maxWidth, lineHeight) {
       const words = String(text || "").split(" ");
       let line = "";
       let currY = y;
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + " ";
-        if (context.measureText(testLine).width > maxWidth && n > 0) {
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + " ";
+        if (context.measureText(test).width > maxWidth && i > 0) {
           context.fillText(line.trim(), x, currY);
-          line = words[n] + " ";
+          line = words[i] + " ";
           currY += lineHeight;
         } else {
-          line = testLine;
+          line = test;
         }
       }
       context.fillText(line.trim(), x, currY);
       return currY + lineHeight;
     }
 
-    function drawPage() {
+    function renderNewspaper() {
       const w = canvas.width;
       const h = canvas.height;
-      const dateVal = dateInput.value || todayStr;
-      metaDate.textContent = `తేదీ: ${dateVal}`;
+      const dateStr = calendarInput.value || todayStr;
 
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeStyle = "#111827";
       ctx.lineWidth = 2;
-      ctx.strokeRect(20, 20, w - 40, h - 40);
+      ctx.strokeRect(18, 18, w - 36, h - 36);
 
-      if (totalPages <= 0 || publishedStories.length === 0) {
-        ctx.fillStyle = "#4b5563";
-        ctx.font = "700 22px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`తేదీ ${dateVal} కోసం ఎడిషన్ ఇంకా పబ్లిష్ కాలేదు.`, w / 2, h / 2 - 14);
-        ctx.font = "400 16px sans-serif";
-        ctx.fillText("మీరు పబ్లిష్ చేసిన వార్తలు / పేజీలు మాత్రమే ఇక్కడ కనిపిస్తాయి.", w / 2, h / 2 + 18);
-        return;
-      }
+      // Clean Masthead inside Newspaper Page
+      ctx.fillStyle = "#8b0000";
+      ctx.font = "900 42px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ఆజాద్ తెలంగాణ", w / 2, 76);
 
-      // Clean newspaper header inside page (no intrusive watermark)
-      ctx.fillStyle = "#6b7280";
+      ctx.fillStyle = "#111827";
+      ctx.font = "700 13px sans-serif";
+      ctx.fillText("AZAD TELANGANA", w / 2, 98);
+
+      ctx.fillStyle = "#4b5563";
       ctx.font = "600 14px sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`తేదీ: ${dateVal}`, 38, 56);
-      ctx.textAlign = "right";
-      ctx.fillText(`పేజీ ${currentPage}`, w - 38, 56);
-
-      ctx.fillStyle = "#8b0000";
-      ctx.font = "900 40px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("ఆజాద్ తెలంగాణ", w / 2, 102);
+      ctx.fillText(dateStr, 34, 124);
 
       ctx.strokeStyle = "#111827";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(36, 122);
-      ctx.lineTo(w - 36, 122);
+      ctx.moveTo(30, 134);
+      ctx.lineTo(w - 30, 134);
       ctx.stroke();
 
-      const perPage = 3;
-      const start = (currentPage - 1) * perPage;
-      const pageItems = publishedStories.slice(start, start + perPage);
-
-      let yCursor = 166;
-      pageItems.forEach((item, idx) => {
-        const title = item.title || item.headline || "వార్త";
-        const body = item.body || item.content || item.summary || "";
-
-        ctx.fillStyle = "#111827";
-        ctx.font = idx === 0 ? "800 26px sans-serif" : "700 21px sans-serif";
-        ctx.textAlign = "left";
-        yCursor = wrapText(ctx, title, 42, yCursor, w - 84, idx === 0 ? 36 : 30);
-
-        if (body) {
-          ctx.fillStyle = "#374151";
-          ctx.font = "400 18px sans-serif";
-          yCursor = wrapText(ctx, body, 42, yCursor + 4, w - 84, 28);
-        }
-        yCursor += 22;
-      });
-    }
-
-    async function loadPublishedEdition() {
-      statusText.textContent = "లోడ్ అవుతోంది...";
-      if (!sb) {
-        publishedStories = [];
-        totalPages = 0;
-        statusText.textContent = "పబ్లిష్ కాలేదు";
-        renderPageButtons();
-        drawPage();
+      if (!publishedItems.length) {
+        ctx.fillStyle = "#4b5563";
+        ctx.font = "600 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`No published edition for ${dateStr}`, w / 2, h / 2);
         return;
       }
 
+      let y = 176;
+      publishedItems.forEach((item, idx) => {
+        const title = item.title || item.headline || "";
+        const body = item.body || item.content || item.summary || "";
+        if (title) {
+          ctx.fillStyle = "#111827";
+          ctx.font = idx === 0 ? "800 26px sans-serif" : "700 21px sans-serif";
+          ctx.textAlign = "left";
+          y = wrapText(ctx, title, 36, y, w - 72, idx === 0 ? 36 : 30);
+        }
+        if (body) {
+          ctx.fillStyle = "#374151";
+          ctx.font = "400 18px sans-serif";
+          y = wrapText(ctx, body, 36, y + 4, w - 72, 27);
+        }
+        y += 20;
+      });
+    }
+
+    async function loadEdition() {
+      if (!sb) {
+        publishedItems = [];
+        renderNewspaper();
+        return;
+      }
       try {
         const { data, error } = await sb
           .from("articles")
           .select("*")
           .order("id", { ascending: false })
-          .limit(30);
-
-        if (!error && Array.isArray(data) && data.length > 0) {
-          publishedStories = data;
-          totalPages = Math.ceil(publishedStories.length / 3);
-          statusText.textContent = `పబ్లిష్ అయినవి (${publishedStories.length})`;
-        } else {
-          publishedStories = [];
-          totalPages = 0;
-          statusText.textContent = "పబ్లిష్ కాలేదు";
-        }
+          .limit(20);
+        publishedItems = (!error && Array.isArray(data)) ? data : [];
       } catch (e) {
-        publishedStories = [];
-        totalPages = 0;
-        statusText.textContent = "పబ్లిష్ కాలేదు";
+        publishedItems = [];
       }
-
-      renderPageButtons();
-      drawPage();
+      renderNewspaper();
     }
 
-    document.getElementById("cropModeBtn").onclick = () => {
-      if (totalPages <= 0) {
-        showToast("ముందు పబ్లిష్ అయిన పేజీ ఉండాలి");
-        return;
-      }
-      cropMode = !cropMode;
-      document.getElementById("cropModeBtn").classList.toggle("active", cropMode);
-      canvasWrap.style.cursor = cropMode ? "crosshair" : "default";
-      hintText.innerHTML = cropMode
-        ? "<b>క్రాప్ మోడ్ ఆన్:</b> పేజీపై వార్త భాగాన్ని మౌస్/వేలితో లాగి వదలండి."
-        : 'క్లిప్ కట్ చేయడానికి పైన <b>"✂️ క్లిప్ కట్ / క్రాప్"</b> నొక్కి, వార్త భాగాన్ని లాగండి. కట్ చేసిన క్లిప్‌పై <b>ఆజాద్ తెలంగాణ</b> పేరు, తేదీ వస్తాయి.';
+    // Crop Tool (works accurately even when page is zoomed & scrolled)
+    cropBtn.onclick = () => {
+      cropActive = !cropActive;
+      cropBtn.classList.toggle("active", cropActive);
+      canvasContainer.style.cursor = cropActive ? "crosshair" : "default";
+      showToast(cropActive ? "Crop mode ON: drag on page" : "Crop mode OFF");
     };
 
-    function getRelativeCoords(e) {
-      const rect = canvasWrap.getBoundingClientRect();
+    function getCanvasPoint(e) {
+      const rect = canvasContainer.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: Math.max(0, Math.min(rect.width, clientX - rect.left)),
-        y: Math.max(0, Math.min(rect.height, clientY - rect.top)),
-        rect
-      };
+      // rect already reflects CSS transform scale
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left)) / zoomScale;
+      const y = Math.max(0, Math.min(rect.height, clientY - rect.top)) / zoomScale;
+      return { x, y, unscaledWidth: rect.width / zoomScale, unscaledHeight: rect.height / zoomScale };
     }
 
-    function onPointerDown(e) {
-      if (!cropMode || totalPages <= 0) return;
-      isDragging = true;
-      const pos = getRelativeCoords(e);
-      startX = pos.x;
-      startY = pos.y;
-      selectionBox.style.left = startX + "px";
-      selectionBox.style.top = startY + "px";
-      selectionBox.style.width = "0px";
-      selectionBox.style.height = "0px";
-      selectionBox.style.display = "block";
+    function startCrop(e) {
+      if (!cropActive) return;
+      const pt = getCanvasPoint(e);
+      dragging = true;
+      startX = pt.x;
+      startY = pt.y;
+      cropBox.style.left = startX + "px";
+      cropBox.style.top = startY + "px";
+      cropBox.style.width = "0px";
+      cropBox.style.height = "0px";
+      cropBox.style.display = "block";
     }
 
-    function onPointerMove(e) {
-      if (!cropMode || !isDragging) return;
+    function moveCrop(e) {
+      if (!cropActive || !dragging) return;
       if (e.touches) e.preventDefault();
-      const pos = getRelativeCoords(e);
-      selectionBox.style.left = Math.min(startX, pos.x) + "px";
-      selectionBox.style.top = Math.min(startY, pos.y) + "px";
-      selectionBox.style.width = Math.abs(pos.x - startX) + "px";
-      selectionBox.style.height = Math.abs(pos.y - startY) + "px";
+      const pt = getCanvasPoint(e);
+      cropBox.style.left = Math.min(startX, pt.x) + "px";
+      cropBox.style.top = Math.min(startY, pt.y) + "px";
+      cropBox.style.width = Math.abs(pt.x - startX) + "px";
+      cropBox.style.height = Math.abs(pt.y - startY) + "px";
     }
 
-    function onPointerUp() {
-      if (!cropMode || !isDragging) return;
-      isDragging = false;
-      selectionBox.style.display = "none";
+    function finishCrop() {
+      if (!cropActive || !dragging) return;
+      dragging = false;
+      cropBox.style.display = "none";
 
-      const rect = canvasWrap.getBoundingClientRect();
-      const leftCss = parseFloat(selectionBox.style.left) || 0;
-      const topCss = parseFloat(selectionBox.style.top) || 0;
-      const widthCss = parseFloat(selectionBox.style.width) || 0;
-      const heightCss = parseFloat(selectionBox.style.height) || 0;
+      const rect = canvasContainer.getBoundingClientRect();
+      const unscaledW = rect.width / zoomScale;
+      const unscaledH = rect.height / zoomScale;
 
-      if (widthCss < 20 || heightCss < 20) {
-        showToast("మరింత పెద్ద భాగాన్ని సెలెక్ట్ చేయండి");
+      const left = parseFloat(cropBox.style.left) || 0;
+      const top = parseFloat(cropBox.style.top) || 0;
+      const width = parseFloat(cropBox.style.width) || 0;
+      const height = parseFloat(cropBox.style.height) || 0;
+
+      if (width < 15 || height < 15) {
+        showToast("Select a larger area");
         return;
       }
 
-      const sx = leftCss * (canvas.width / rect.width);
-      const sy = topCss * (canvas.height / rect.height);
-      const sw = widthCss * (canvas.width / rect.width);
-      const sh = heightCss * (canvas.height / rect.height);
+      const sx = left * (canvas.width / unscaledW);
+      const sy = top * (canvas.height / unscaledH);
+      const sw = width * (canvas.width / unscaledW);
+      const sh = height * (canvas.height / unscaledH);
 
-      // Clean branded header ONLY on the clipped image
+      const dateStr = calendarInput.value || todayStr;
       const pad = 12;
       const headerH = 38;
+
       const clipCanvas = document.createElement("canvas");
-      clipCanvas.width = Math.round(sw + pad * 2);
+      clipCanvas.width = Math.max(220, Math.round(sw + pad * 2));
       clipCanvas.height = Math.round(sh + pad * 2 + headerH);
       const cctx = clipCanvas.getContext("2d");
 
       cctx.fillStyle = "#ffffff";
       cctx.fillRect(0, 0, clipCanvas.width, clipCanvas.height);
 
+      // Clip top branding: Title + Date
       cctx.fillStyle = "#8b0000";
       cctx.fillRect(0, 0, clipCanvas.width, headerH);
       cctx.fillStyle = "#ffffff";
       cctx.font = "bold 14px sans-serif";
       cctx.textAlign = "left";
-      cctx.fillText(`ఆజాద్ తెలంగాణ  |  తేదీ: ${dateInput.value || todayStr}  |  పేజీ ${currentPage}`, 12, 24);
+      cctx.fillText(`AZAD TELANGANA  |  ${dateStr}`, 12, 24);
 
       cctx.drawImage(canvas, sx, sy, sw, sh, pad, pad + headerH, sw, sh);
 
       currentClipDataUrl = clipCanvas.toDataURL("image/png");
-      clippedImg.src = currentClipDataUrl;
+      clipPreviewImg.src = currentClipDataUrl;
+
+      // Encode clip data into shareable link so opening it shows this exact clip
+      const clipId = "clip_" + Date.now().toString(36);
+      try {
+        sessionStorage.setItem(clipId, currentClipDataUrl);
+      } catch (e) {}
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+        date: dateStr,
+        x: Math.round(sx),
+        y: Math.round(sy),
+        w: Math.round(sw),
+        h: Math.round(sh)
+      }))));
+      currentClipUrl = `${baseUrl}?date=${encodeURIComponent(dateStr)}&clip=${encodeURIComponent(payload)}`;
+
+      populateSocialLinks(currentClipUrl, `AZAD TELANGANA Clip (${dateStr})`);
       clipModal.classList.add("open");
     }
 
-    canvasWrap.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("mousemove", onPointerMove);
-    window.addEventListener("mouseup", onPointerUp);
-    canvasWrap.addEventListener("touchstart", onPointerDown, { passive: false });
-    window.addEventListener("touchmove", onPointerMove, { passive: false });
-    window.addEventListener("touchend", onPointerUp);
+    canvasContainer.addEventListener("mousedown", startCrop);
+    window.addEventListener("mousemove", moveCrop);
+    window.addEventListener("mouseup", finishCrop);
+    canvasContainer.addEventListener("touchstart", startCrop, { passive: false });
+    window.addEventListener("touchmove", moveCrop, { passive: false });
+    window.addEventListener("touchend", finishCrop);
 
-    document.getElementById("closeModalBtn").onclick = () => clipModal.classList.remove("open");
+    document.getElementById("closeClipModal").onclick = () => clipModal.classList.remove("open");
+    document.getElementById("closeShareModal").onclick = () => shareModal.classList.remove("open");
+
+    function triggerDownload(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      a.click();
+      showToast("Downloaded");
+    }
 
     document.getElementById("downloadClipBtn").onclick = () => {
       if (!currentClipDataUrl) return;
-      const a = document.createElement("a");
-      a.href = currentClipDataUrl;
-      a.download = `azad-telangana-p${currentPage}-${dateInput.value || todayStr}.png`;
-      a.click();
-      showToast("క్లిప్ డౌన్‌లోడ్ అయింది");
+      triggerDownload(currentClipDataUrl, `azad-telangana-clip-${calendarInput.value || todayStr}.png`);
     };
 
-    async function shareLink() {
-      const shareUrl = window.location.href;
-      const text = `ఆజాద్ తెలంగాణ ఈ-పేపర్ (${dateInput.value || todayStr}, పేజీ ${currentPage}): ${shareUrl}`;
+    downloadBtn.onclick = () => {
+      const dateStr = calendarInput.value || todayStr;
+      triggerDownload(canvas.toDataURL("image/png"), `azad-telangana-${dateStr}.png`);
+    };
+
+    function populateSocialLinks(url, text) {
+      const encUrl = encodeURIComponent(url);
+      const encText = encodeURIComponent(`${text} ${url}`);
+
+      document.getElementById("waShareLink").href = `https://wa.me/?text=${encText}`;
+      document.getElementById("fbShareLink").href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+      document.getElementById("xShareLink").href = `https://twitter.com/intent/tweet?text=${encText}`;
+      document.getElementById("tgShareLink").href = `https://t.me/share/url?url=${encUrl}&text=${encodeURIComponent(text)}`;
+
+      document.getElementById("waClipShare").href = `https://wa.me/?text=${encText}`;
+      document.getElementById("fbClipShare").href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+      document.getElementById("xClipShare").href = `https://twitter.com/intent/tweet?text=${encText}`;
+      document.getElementById("tgClipShare").href = `https://t.me/share/url?url=${encUrl}&text=${encodeURIComponent(text)}`;
+    }
+
+    function getCurrentPaperUrl() {
+      const dateStr = calendarInput.value || todayStr;
+      return `${window.location.origin}${window.location.pathname}?date=${encodeURIComponent(dateStr)}`;
+    }
+
+    shareBtn.onclick = () => {
+      const url = getCurrentPaperUrl();
+      const label = `AZAD TELANGANA (${calendarInput.value || todayStr})`;
+      shareTargetLabel.textContent = label;
+      populateSocialLinks(url, label);
+      shareModal.classList.add("open");
+    };
+
+    function copyTextToClipboard(text) {
+      navigator.clipboard?.writeText(text).then(() => showToast("Link copied"));
+    }
+
+    linkBtn.onclick = () => copyTextToClipboard(getCurrentPaperUrl());
+    document.getElementById("copyModalLinkBtn").onclick = () => copyTextToClipboard(getCurrentPaperUrl());
+    document.getElementById("copyClipLinkBtn").onclick = () => copyTextToClipboard(currentClipUrl || getCurrentPaperUrl());
+
+    async function nativeShare(url, title) {
       if (navigator.share) {
-        try { await navigator.share({ title: "ఆజాద్ తెలంగాణ", text, url: shareUrl }); return; } catch (e) {}
+        try { await navigator.share({ title, text: title, url }); } catch (e) {}
+      } else {
+        copyTextToClipboard(url);
       }
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
     }
 
-    document.getElementById("sharePageBtn").onclick = shareLink;
-    document.getElementById("shareClipBtn").onclick = shareLink;
+    document.getElementById("nativeShareBtn").onclick = () => nativeShare(getCurrentPaperUrl(), "AZAD TELANGANA");
+    document.getElementById("shareClipNativeBtn").onclick = () => nativeShare(currentClipUrl || getCurrentPaperUrl(), "AZAD TELANGANA Clip");
 
-    function copyLink() {
-      updateUrlParams();
-      navigator.clipboard?.writeText(window.location.href).then(() => showToast("లింక్ కాపీ అయింది!"));
+    calendarInput.onchange = () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("date", calendarInput.value);
+      window.history.replaceState({}, "", url.toString());
+      loadEdition();
+    };
+
+    // Restore shared clip if ?clip= is present in URL
+    async function restoreSharedClipIfAny() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("date")) calendarInput.value = params.get("date");
+
+      await loadEdition();
+
+      const clipParam = params.get("clip");
+      if (clipParam) {
+        try {
+          const info = JSON.parse(decodeURIComponent(escape(atob(clipParam))));
+          if (info && typeof info.w === "number" && typeof info.h === "number") {
+            const pad = 12;
+            const headerH = 38;
+            const clipCanvas = document.createElement("canvas");
+            clipCanvas.width = Math.max(220, Math.round(info.w + pad * 2));
+            clipCanvas.height = Math.round(info.h + pad * 2 + headerH);
+            const cctx = clipCanvas.getContext("2d");
+
+            cctx.fillStyle = "#ffffff";
+            cctx.fillRect(0, 0, clipCanvas.width, clipCanvas.height);
+
+            cctx.fillStyle = "#8b0000";
+            cctx.fillRect(0, 0, clipCanvas.width, headerH);
+            cctx.fillStyle = "#ffffff";
+            cctx.font = "bold 14px sans-serif";
+            cctx.textAlign = "left";
+            cctx.fillText(`AZAD TELANGANA  |  ${info.date || calendarInput.value}`, 12, 24);
+
+            cctx.drawImage(canvas, info.x, info.y, info.w, info.h, pad, pad + headerH, info.w, info.h);
+
+            const dataUrl = clipCanvas.toDataURL("image/png");
+            document.getElementById("sharedClipImage").src = dataUrl;
+            document.getElementById("sharedClipSection").classList.add("visible");
+
+            document.getElementById("downloadSharedClipBtn").onclick = () => {
+              triggerDownload(dataUrl, `azad-telangana-clip-${info.date || todayStr}.png`);
+            };
+            document.getElementById("openFullPaperBtn").onclick = () => {
+              window.location.href = getCurrentPaperUrl();
+            };
+          }
+        } catch (e) {}
+      }
     }
 
-    document.getElementById("copyLinkBtn").onclick = copyLink;
-    document.getElementById("copyClipLinkBtn").onclick = copyLink;
-
-    document.getElementById("prevPageBtn").onclick = () => {
-      if (currentPage > 1) { currentPage--; updateUrlParams(); renderPageButtons(); drawPage(); }
-    };
-
-    document.getElementById("nextPageBtn").onclick = () => {
-      if (currentPage < totalPages) { currentPage++; updateUrlParams(); renderPageButtons(); drawPage(); }
-    };
-
-    dateInput.onchange = () => {
-      currentPage = 1;
-      updateUrlParams();
-      loadPublishedEdition();
-    };
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("date")) dateInput.value = params.get("date");
-    if (params.get("page")) currentPage = Math.max(1, parseInt(params.get("page"), 10) || 1);
-
-    loadPublishedEdition();
+    restoreSharedClipIfAny();
   </script>
 </body>
 </html>
