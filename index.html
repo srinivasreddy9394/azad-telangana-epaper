@@ -1,1 +1,895 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ఆజాద్ తెలంగాణ (AZAD TELANGANA) — ఈ-పేపర్</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #8b0000;
+      --primary-dark: #5c0000;
+      --accent: #d4af37;
+      --bg: #eceff1;
+      --paper: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #cbd5e1;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans Telugu", "Mandali", "Ramabhadra", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* Top Utility Bar */
+    .topbar {
+      background: #111827;
+      color: #fff;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .badge-live {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="date"], select, button {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:hover { background: #374151; }
+
+    button.active {
+      background: var(--primary);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.gold {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Newspaper Masthead */
+    .container {
+      max-width: 1120px;
+      margin: 18px auto;
+      padding: 0 12px 40px;
+    }
+
+    .masthead {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-top: 6px solid var(--primary);
+      padding: 14px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .paper-title-te {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.15;
+      letter-spacing: 0.5px;
+    }
+
+    .paper-title-en {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .masthead-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Page Strip */
+    .page-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .page-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .page-btn {
+      background: #f3f4f6;
+      color: var(--ink);
+      border: 1px solid #d1d5db;
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .page-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Viewer Stage */
+    .viewer-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+    .crop-hint {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid #d1d5db;
+      background: #fafafa;
+    }
+
+    canvas#epaperCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .selection-box {
+      position: absolute;
+      border: 2px dashed var(--primary);
+      background: rgba(139, 0, 0, 0.14);
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Clip Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 680px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+    }
+
+    .modal-head {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 16px;
+      max-height: 70vh;
+      overflow: auto;
+      text-align: center;
+      background: #f3f4f6;
+    }
+
+    .modal-body img {
+      max-width: 100%;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+
+    .modal-actions {
+      padding: 12px 16px;
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand-mini">
+      <span class="badge-live">E-PAPER</span>
+      <span>ఆజాద్ తెలంగాణ</span>
+    </div>
+    <div class="controls">
+      <input type="date" id="editionDate" />
+      <button id="cropModeBtn" class="gold">✂️ క్లిప్ కట్ / క్రాప్</button>
+      <button id="copyLinkBtn">🔗 లింక్ కాపీ</button>
+      <button id="sharePageBtn">📤 షేర్</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span>తెలంగాణ దినపత్రిక • డిజిటల్ ఎడిషన్</span>
+        <span id="statusText">ఎడిషన్ లోడ్ అవుతోంది...</span>
+      </div>
+      <div class="paper-title-te">ఆజాద్ తెలంగాణ</div>
+      <div class="paper-title-en">AZAD TELANGANA</div>
+      <div class="masthead-meta">
+        <span id="metaDate">తేదీ: -</span>
+        <span id="metaPage">పేజీ: 1</span>
+        <span>వాటర్‌మార్క్: ఆజాద్ తెలంగాణ</span>
+      </div>
+    </header>
+
+    <div class="page-strip">
+      <div class="page-buttons" id="pageButtons"></div>
+      <div style="display:flex; gap:6px;">
+        <button class="page-btn" id="prevPageBtn">◀ మునుపటి పేజీ</button>
+        <button class="page-btn" id="nextPageBtn">తదుపరి పేజీ ▶</button>
+      </div>
+    </div>
+
+    <div class="viewer-box">
+      <div class="crop-hint">
+        <span id="hintText">చిట్కా: వార్తను కట్ చేయడానికి పైన <b>"✂️ క్లిప్ కట్ / క్రాప్"</b> నొక్కి, పేజీపై మీకు కావాల్సిన భాగాన్ని లాగండి.</span>
+        <span id="sourceBadge" style="font-weight:700; color:var(--primary);"></span>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="epaperCanvas" width="1000" height="1350"></canvas>
+        <div class="selection-box" id="selectionBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clipped Preview Modal -->
+  <div class="modal-backdrop" id="clipModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span>కట్ చేసిన వార్త క్లిప్ — ఆజాద్ తెలంగాణ</span>
+        <button class="btn-secondary" id="closeModalBtn" style="padding:4px 10px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="clippedImg" alt="Clipped News" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="copyClipLinkBtn">🔗 క్లిప్ / పేజీ లింక్</button>
+        <button class="btn-secondary" id="shareClipBtn">📤 వాట్సాప్ / షేర్</button>
+        <button class="btn-primary" id="downloadClipBtn">⬇️ ఇమేజ్ డౌన్‌లోడ్</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // మీ Supabase ప్రాజెక్ట్ వివరాలు
+    const SUPABASE_URL = "https://enaqajerhspcqfwusxcx.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuYXFhamVyaHNwY3Fmd3VzeGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY0OTQ2NjksImV4cCI6MjA4MjA3MDY2OX0.9D7i936o_2g3vX0H9X8y7Z6W5v4U3t2S1r0Q9p8O7n6";
+
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const canvas = document.getElementById("epaperCanvas");
+    const ctx = canvas.getContext("2d");
+    const canvasWrap = document.getElementById("canvasWrap");
+    const selectionBox = document.getElementById("selectionBox");
+    const dateInput = document.getElementById("editionDate");
+    const pageButtonsEl = document.getElementById("pageButtons");
+    const statusText = document.getElementById("statusText");
+    const metaDate = document.getElementById("metaDate");
+    const metaPage = document.getElementById("metaPage");
+    const sourceBadge = document.getElementById("sourceBadge");
+    const hintText = document.getElementById("hintText");
+
+    const clipModal = document.getElementById("clipModal");
+    const clippedImg = document.getElementById("clippedImg");
+    const toastEl = document.getElementById("toast");
+
+    let currentPage = 1;
+    let totalPages = 4;
+    let cropMode = false;
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let currentClipDataUrl = "";
+    let dbArticles = [];
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    dateInput.value = todayStr;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastEl.style.display = "none";
+      }, 2600);
+    }
+
+    function updateUrlParams() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("date", dateInput.value);
+      url.searchParams.set("page", currentPage);
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    function renderPageButtons() {
+      pageButtonsEl.innerHTML = "";
+      for (let p = 1; p <= totalPages; p++) {
+        const btn = document.createElement("button");
+        btn.className = "page-btn" + (p === currentPage ? " active" : "");
+        btn.textContent = `పేజీ ${p}`;
+        btn.onclick = () => {
+          currentPage = p;
+          updateUrlParams();
+          renderPageButtons();
+          drawNewspaperPage();
+        };
+        pageButtonsEl.appendChild(btn);
+      }
+    }
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || "").split(" ");
+      let line = "";
+      let currY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          context.fillText(line.trim(), x, currY);
+          line = words[n] + " ";
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      context.fillText(line.trim(), x, currY);
+      return currY + lineHeight;
+    }
+
+    function drawWatermark(context, w, h) {
+      context.save();
+      context.globalAlpha = 0.06;
+      context.fillStyle = "#8b0000";
+      context.font = "bold 46px sans-serif";
+      context.translate(w / 2, h / 2);
+      context.rotate(-0.45);
+      context.textAlign = "center";
+      for (let y = -500; y <= 500; y += 190) {
+        for (let x = -500; x <= 500; x += 380) {
+          context.fillText("ఆజాద్ తెలంగాణ", x, y);
+        }
+      }
+      context.restore();
+    }
+
+    function getSampleStoriesForPage(pageNum) {
+      const sets = {
+        1: [
+          {
+            lead: true,
+            title: "తెలంగాణలో డిజిటల్ పత్రికా రంగంలో కొత్త మలుపు — ఆజాద్ తెలంగాణ ఈ-పేపర్ అందుబాటులోకి",
+            body: "రాష్ట్రంలోని ప్రతి గ్రామం మరియు పట్టణానికి నిజాయితీ వార్తలను వేగంగా చేరవేసే లక్ష్యంతో ఆజాద్ తెలంగాణ డిజిటల్ ఎడిషన్ ప్రారంభమైంది. పాఠకులు ఎక్కడి నుంచైనా పేజీలు తిప్పుతూ, తమకు కావాల్సిన వార్త క్లిప్‌ని సులభంగా కట్ చేసి డౌన్‌లోడ్ మరియు షేర్ చేసుకునే సదుపాయం కల్పించబడింది."
+          },
+          {
+            lead: false,
+            title: "ప్రజా సమస్యలపై ప్రత్యేక దృష్టి",
+            body: "స్థానిక పరిపాలన, విద్య, వైద్యం, వ్యవసాయ రంగాల తాజా సమాచారాన్ని క్షేత్రస్థాయి నివేదికల ద్వారా పాఠకులకు అందిస్తున్నాం."
+          },
+          {
+            lead: false,
+            title: "నగర & జిల్లా వార్తల సమగ్ర కవరేజ్",
+            body: "హైదరాబాద్‌తో పాటు సిద్దిపేట, వరంగల్, కరీంనగర్, నిజామాబాద్, ఖమ్మం జిల్లాల ముఖ్య వార్తలు ప్రతిరోజూ ప్రచురించబడతాయి."
+          }
+        ],
+        2: [
+          {
+            lead: true,
+            title: "రాష్ట్ర రాజకీయాలు & పరిపాలన విశేషాలు",
+            body: "ప్రభుత్వ విధానాలు, అభివృద్ధి పథకాలు, సంక్షేమ కార్యక్రమాల అమలు తీరుపై సమగ్ర విశ్లేషణలు పేజీ-2లో ప్రత్యేకంగా అందిస్తున్నాం."
+          },
+          {
+            lead: false,
+            title: "రైతులకు అవసరమైన సమాచారం",
+            body: "మార్కెట్ ధరలు, వాతావరణ సూచనలు, ఆధునిక సాగు పద్ధతులపై నిపుణుల సూచనలు."
+          }
+        ],
+        3: [
+          {
+            lead: true,
+            title: "విద్య, ఉపాధి & యువతకు మార్గదర్శనం",
+            body: "పోటీ పరీక్షల సన్నద్ధత, నైపుణ్యాభివృద్ధి కోర్సులు, స్కాలర్‌షిప్ వివరాలతో విద్యార్థులకు ఉపయోగపడే కథనాలు."
+          },
+          {
+            lead: false,
+            title: "ఆరోగ్యం & జీవనశైలి",
+            body: "రోజువారీ ఆరోగ్య జాగ్రత్తలు, పోషకాహారం, వ్యాయామంపై ఉపయోగకరమైన సమాచారం."
+          }
+        ],
+        4: [
+          {
+            lead: true,
+            title: "క్రీడలు, సంస్కృతి & ప్రత్యేక కథనాలు",
+            body: "జాతీయ, అంతర్జాతీయ క్రీడా విశేషాలు, సాహిత్యం, కళలు మరియు ప్రత్యేక ఇంటర్వ్యూలు ఈ పేజీలో."
+          },
+          {
+            lead: false,
+            title: "సంపాదకీయం",
+            body: "ప్రజాస్వామ్యంలో పత్రికా బాధ్యత, పారదర్శకత మరియు సామాజిక చైతన్యంపై సంపాదకీయ విశ్లేషణ."
+          }
+        ]
+      };
+      return sets[pageNum] || sets[1];
+    }
+
+    function drawNewspaperPage() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const dateVal = dateInput.value || todayStr;
+
+      metaDate.textContent = `తేదీ: ${dateVal}`;
+      metaPage.textContent = `పేజీ: ${currentPage} / ${totalPages}`;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      // Outer border
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+
+      // Header band
+      ctx.fillStyle = "#8b0000";
+      ctx.fillRect(28, 28, w - 56, 8);
+
+      ctx.fillStyle = "#4b5563";
+      ctx.font = "600 15px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`తేదీ: ${dateVal}`, 36, 62);
+      ctx.textAlign = "right";
+      ctx.fillText(`పేజీ - ${currentPage}`, w - 36, 62);
+
+      // Main Title
+      ctx.fillStyle = "#8b0000";
+      ctx.font = "900 48px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ఆజాద్ తెలంగాణ", w / 2, 114);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "700 14px sans-serif";
+      ctx.fillText("AZAD TELANGANA • E-PAPER EDITION", w / 2, 138);
+
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(32, 152);
+      ctx.lineTo(w - 32, 152);
+      ctx.stroke();
+
+      // Determine stories (DB articles if available, else sample stories)
+      let stories = [];
+      if (dbArticles.length > 0) {
+        sourceBadge.textContent = "డేటాబేస్ నుండి లైవ్ వార్తలు";
+        const chunkSize = 3;
+        const startIdx = (currentPage - 1) * chunkSize;
+        const slice = dbArticles.slice(startIdx, startIdx + chunkSize);
+        stories = (slice.length > 0 ? slice : dbArticles.slice(0, chunkSize)).map((item, idx) => ({
+          lead: idx === 0,
+          title: item.title || item.headline || "ముఖ్య వార్త",
+          body: item.body || item.content || item.summary || "వివరాలు త్వరలో అప్‌డేట్ అవుతాయి."
+        }));
+      } else {
+        sourceBadge.textContent = "ప్రివ్యూ ఎడిషన్ (డేటాబేస్‌లో కొత్త వార్తలు వేస్తే ఆటోమేటిక్‌గా మారుతాయి)";
+        stories = getSampleStoriesForPage(currentPage);
+      }
+
+      let yCursor = 192;
+      stories.forEach((st) => {
+        if (st.lead) {
+          ctx.fillStyle = "#111827";
+          ctx.font = "800 28px sans-serif";
+          ctx.textAlign = "left";
+          yCursor = wrapText(ctx, st.title, 40, yCursor, w - 80, 38);
+
+          ctx.strokeStyle = "#d1d5db";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(40, yCursor - 6);
+          ctx.lineTo(w - 40, yCursor - 6);
+          ctx.stroke();
+          yCursor += 14;
+
+          ctx.fillStyle = "#1f2937";
+          ctx.font = "400 19px sans-serif";
+          yCursor = wrapText(ctx, st.body, 40, yCursor, w - 80, 30);
+          yCursor += 22;
+        } else {
+          ctx.fillStyle = "#8b0000";
+          ctx.font = "700 21px sans-serif";
+          ctx.textAlign = "left";
+          yCursor = wrapText(ctx, "▪ " + st.title, 40, yCursor, w - 80, 30);
+
+          ctx.fillStyle = "#374151";
+          ctx.font = "400 17px sans-serif";
+          yCursor = wrapText(ctx, st.body, 54, yCursor, w - 94, 27);
+          yCursor += 18;
+        }
+      });
+
+      // Watermark overlay
+      drawWatermark(ctx, w, h);
+
+      // Footer
+      ctx.strokeStyle = "#9ca3af";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(32, h - 54);
+      ctx.lineTo(w - 32, h - 54);
+      ctx.stroke();
+
+      ctx.fillStyle = "#4b5563";
+      ctx.font = "600 14px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("ఆజాద్ తెలంగాణ (AZAD TELANGANA)", 36, h - 28);
+      ctx.textAlign = "right";
+      ctx.fillText(`పేజీ ${currentPage} • ${dateVal}`, w - 36, h - 28);
+    }
+
+    async function loadArticlesFromSupabase() {
+      statusText.textContent = "డేటాబేస్ చెక్ చేస్తోంది...";
+      if (!sb) {
+        statusText.textContent = "ప్రివ్యూ మోడ్ సిద్ధంగా ఉంది";
+        drawNewspaperPage();
+        return;
+      }
+      try {
+        const { data, error } = await sb
+          .from("articles")
+          .select("*")
+          .limit(20);
+
+        if (!error && Array.isArray(data) && data.length > 0) {
+          dbArticles = data;
+          totalPages = Math.max(1, Math.ceil(dbArticles.length / 3));
+          statusText.textContent = `లైవ్ వార్తలు (${dbArticles.length})`;
+        } else {
+          dbArticles = [];
+          totalPages = 4;
+          statusText.textContent = "ప్రివ్యూ ఎడిషన్ లైవ్";
+        }
+      } catch (e) {
+        dbArticles = [];
+        totalPages = 4;
+        statusText.textContent = "ప్రివ్యూ ఎడిషన్ లైవ్";
+      }
+      renderPageButtons();
+      drawNewspaperPage();
+    }
+
+    // Crop interaction
+    document.getElementById("cropModeBtn").onclick = () => {
+      cropMode = !cropMode;
+      const btn = document.getElementById("cropModeBtn");
+      btn.classList.toggle("active", cropMode);
+      canvasWrap.style.cursor = cropMode ? "crosshair" : "default";
+      hintText.innerHTML = cropMode
+        ? "<b>క్రాప్ మోడ్ ఆన్:</b> పేజీపై వార్త ఉన్న చోట మౌస్/వేలితో లాగి వదలండి."
+        : 'చిట్కా: వార్తను కట్ చేయడానికి పైన <b>"✂️ క్లిప్ కట్ / క్రాప్"</b> నొక్కి, పేజీపై మీకు కావాల్సిన భాగాన్ని లాగండి.';
+      showToast(cropMode ? "క్రాప్ మోడ్ ఆన్ అయింది" : "క్రాప్ మోడ్ ఆఫ్ అయింది");
+    };
+
+    function getRelativeCoords(e) {
+      const rect = canvasWrap.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: Math.max(0, Math.min(rect.width, clientX - rect.left)),
+        y: Math.max(0, Math.min(rect.height, clientY - rect.top)),
+        rect
+      };
+    }
+
+    function onPointerDown(e) {
+      if (!cropMode) return;
+      isDragging = true;
+      const pos = getRelativeCoords(e);
+      startX = pos.x;
+      startY = pos.y;
+      selectionBox.style.left = startX + "px";
+      selectionBox.style.top = startY + "px";
+      selectionBox.style.width = "0px";
+      selectionBox.style.height = "0px";
+      selectionBox.style.display = "block";
+    }
+
+    function onPointerMove(e) {
+      if (!cropMode || !isDragging) return;
+      if (e.touches) e.preventDefault();
+      const pos = getRelativeCoords(e);
+      const left = Math.min(startX, pos.x);
+      const top = Math.min(startY, pos.y);
+      const width = Math.abs(pos.x - startX);
+      const height = Math.abs(pos.y - startY);
+      selectionBox.style.left = left + "px";
+      selectionBox.style.top = top + "px";
+      selectionBox.style.width = width + "px";
+      selectionBox.style.height = height + "px";
+    }
+
+    function onPointerUp(e) {
+      if (!cropMode || !isDragging) return;
+      isDragging = false;
+      selectionBox.style.display = "none";
+
+      const rect = canvasWrap.getBoundingClientRect();
+      const leftCss = parseFloat(selectionBox.style.left) || 0;
+      const topCss = parseFloat(selectionBox.style.top) || 0;
+      const widthCss = parseFloat(selectionBox.style.width) || 0;
+      const heightCss = parseFloat(selectionBox.style.height) || 0;
+
+      if (widthCss < 25 || heightCss < 25) {
+        showToast("మరింత పెద్ద ప్రాంతాన్ని సెలెక్ట్ చేయండి");
+        return;
+      }
+
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      const sx = leftCss * scaleX;
+      const sy = topCss * scaleY;
+      const sw = widthCss * scaleX;
+      const sh = heightCss * scaleY;
+
+      // Build branded clip card with header & watermark
+      const pad = 16;
+      const bannerH = 44;
+      const clipCanvas = document.createElement("canvas");
+      clipCanvas.width = Math.round(sw + pad * 2);
+      clipCanvas.height = Math.round(sh + pad * 2 + bannerH);
+      const cctx = clipCanvas.getContext("2d");
+
+      cctx.fillStyle = "#ffffff";
+      cctx.fillRect(0, 0, clipCanvas.width, clipCanvas.height);
+
+      // Clip header bar
+      cctx.fillStyle = "#8b0000";
+      cctx.fillRect(0, 0, clipCanvas.width, bannerH);
+      cctx.fillStyle = "#ffffff";
+      cctx.font = "bold 16px sans-serif";
+      cctx.textAlign = "left";
+      cctx.fillText(`ఆజాద్ తెలంగాణ • ${dateInput.value || todayStr} • పేజీ ${currentPage}`, 12, 27);
+
+      // Draw cropped portion
+      cctx.drawImage(canvas, sx, sy, sw, sh, pad, pad + bannerH, sw, sh);
+
+      // Subtle watermark on clip
+      cctx.save();
+      cctx.globalAlpha = 0.14;
+      cctx.fillStyle = "#8b0000";
+      cctx.font = "bold 18px sans-serif";
+      cctx.textAlign = "right";
+      cctx.fillText("ఆజాద్ తెలంగాణ", clipCanvas.width - 14, clipCanvas.height - 10);
+      cctx.restore();
+
+      currentClipDataUrl = clipCanvas.toDataURL("image/png");
+      clippedImg.src = currentClipDataUrl;
+      clipModal.classList.add("open");
+    }
+
+    canvasWrap.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("mousemove", onPointerMove);
+    window.addEventListener("mouseup", onPointerUp);
+
+    canvasWrap.addEventListener("touchstart", onPointerDown, { passive: false });
+    window.addEventListener("touchmove", onPointerMove, { passive: false });
+    window.addEventListener("touchend", onPointerUp);
+
+    document.getElementById("closeModalBtn").onclick = () => {
+      clipModal.classList.remove("open");
+    };
+
+    document.getElementById("downloadClipBtn").onclick = () => {
+      if (!currentClipDataUrl) return;
+      const a = document.createElement("a");
+      a.href = currentClipDataUrl;
+      a.download = `azad-telangana-p${currentPage}-${dateInput.value || todayStr}.png`;
+      a.click();
+      showToast("క్లిప్ ఇమేజ్ డౌన్‌లోడ్ అయింది");
+    };
+
+    async function shareCurrentPageOrClip(isClip) {
+      const shareUrl = window.location.href;
+      const shareText = `ఆజాద్ తెలంగాణ ఈ-పేపర్ (${dateInput.value || todayStr}, పేజీ ${currentPage}): ${shareUrl}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "ఆజాద్ తెలంగాణ ఈ-పేపర్",
+            text: shareText,
+            url: shareUrl
+          });
+          return;
+        } catch (err) {}
+      }
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+      window.open(waUrl, "_blank");
+    }
+
+    document.getElementById("sharePageBtn").onclick = () => shareCurrentPageOrClip(false);
+    document.getElementById("shareClipBtn").onclick = () => shareCurrentPageOrClip(true);
+
+    function copyPageLink() {
+      updateUrlParams();
+      navigator.clipboard?.writeText(window.location.href).then(() => {
+        showToast("లింక్ కాపీ అయింది!");
+      }).catch(() => {
+        showToast(window.location.href);
+      });
+    }
+
+    document.getElementById("copyLinkBtn").onclick = copyPageLink;
+    document.getElementById("copyClipLinkBtn").onclick = copyPageLink;
+
+    document.getElementById("prevPageBtn").onclick = () => {
+      if (currentPage > 1) {
+        currentPage--;
+        updateUrlParams();
+        renderPageButtons();
+        drawNewspaperPage();
+      }
+    };
+
+    document.getElementById("nextPageBtn").onclick = () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        updateUrlParams();
+        renderPageButtons();
+        drawNewspaperPage();
+      }
+    };
+
+    dateInput.onchange = () => {
+      currentPage = 1;
+      updateUrlParams();
+      renderPageButtons();
+      drawNewspaperPage();
+    };
+
+    // Init URL params if present
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("date")) dateInput.value = params.get("date");
+    if (params.get("page")) currentPage = Math.max(1, parseInt(params.get("page"), 10) || 1);
+
+    renderPageButtons();
+    loadArticlesFromSupabase();
+  </script>
+</body>
+</html>
