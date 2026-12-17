@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Super Admin PC Dashboard — Newspaper Control</title>
+  <title>Super Admin PC Dashboard — AZAD TELANGANA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mandali&family=Noto+Sans+Telugu:wght@400;600;700;800;900&family=Ramabhadra&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --primary: #8b0000;
+      --azad-blue: #0b3d91;
+      --dark-navy: #14214d;
       --accent: #d4af37;
+      --banner-yellow: #ffd400;
       --sb-bg: #0b1120;
       --sb-hover: #172036;
       --sb-border: #1e293b;
@@ -29,10 +35,9 @@
       min-height: 100vh;
     }
 
-    /* Fixed Left Sidebar for PC */
     .left-sidebar {
-      width: 260px;
-      min-width: 260px;
+      width: 255px;
+      min-width: 255px;
       background: var(--sb-bg);
       color: #f8fafc;
       border-right: 1px solid var(--sb-border);
@@ -50,18 +55,8 @@
       background: #060913;
     }
 
-    .sb-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: #fca5a5;
-    }
-
-    .sb-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 3px;
-    }
+    .sb-title { font-size: 15px; font-weight: 800; color: #fca5a5; }
+    .sb-sub { font-size: 11px; color: #94a3b8; margin-top: 3px; }
 
     .sb-section-label {
       padding: 12px 16px 6px;
@@ -87,15 +82,8 @@
       justify-content: space-between;
     }
 
-    .sb-link:hover {
-      background: var(--sb-hover);
-      color: #ffffff;
-    }
-
-    .sb-link.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
+    .sb-link:hover { background: var(--sb-hover); color: #ffffff; }
+    .sb-link.active { background: var(--primary); color: #ffffff; }
 
     .sb-footer {
       margin-top: auto;
@@ -105,13 +93,7 @@
       color: #94a3b8;
     }
 
-    /* Right PC Workspace */
-    .pc-workspace {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .pc-workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
     .pc-topbar {
       background: #ffffff;
@@ -137,12 +119,7 @@
       font-weight: 700;
     }
 
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     select, input[type="text"], input[type="date"], textarea {
       width: 100%;
@@ -150,7 +127,7 @@
       border: 1px solid var(--border);
       border-radius: 5px;
       font-size: 13px;
-      font-family: inherit;
+      font-family: "Noto Sans Telugu", "Mandali", system-ui, sans-serif;
       background: #ffffff;
       color: var(--ink);
     }
@@ -162,6 +139,7 @@
       padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
+      font-family: system-ui, sans-serif;
     }
 
     button {
@@ -175,16 +153,10 @@
       cursor: pointer;
     }
 
-    button:hover { filter: brightness(0.97); }
     .btn-red { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     .btn-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
-    .pc-content {
-      padding: 18px;
-      max-width: 1320px;
-      width: 100%;
-      margin: 0 auto;
-    }
+    .pc-content { padding: 18px; max-width: 1320px; width: 100%; margin: 0 auto; }
 
     .kpi-grid {
       display: grid;
@@ -272,57 +244,137 @@
     .page-tab.last-two { background: #fefce8; border-color: #b45309; color: #78350f; }
     .page-tab.last-two.active { background: #b45309; color: #ffffff; }
 
-    .paper-sheet {
-      border: 2px solid #0f172a;
-      background: #fffdf7;
+    /* Authentic Azad Telangana Newspaper Page Sheet */
+    .azad-broadsheet {
+      border: 2px solid var(--azad-blue);
+      background: #ffffff;
       padding: 14px;
-      border-radius: 4px;
+      font-family: "Noto Sans Telugu", "Mandali", sans-serif;
     }
 
-    .paper-top {
+    .azad-masthead {
+      border: 1.5px solid var(--azad-blue);
+      padding: 8px 12px;
+      text-align: center;
+      background: #ffffff;
+    }
+
+    .azad-telugu-title {
+      font-family: "Ramabhadra", "Noto Sans Telugu", sans-serif;
+      font-size: 42px;
+      line-height: 1.05;
+      color: var(--azad-blue);
+      font-weight: 900;
+    }
+
+    .azad-sub-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      border-bottom: 3px double #0f172a;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--azad-blue);
+      margin-top: 4px;
+      padding: 0 8px;
     }
 
-    .logo-mark {
-      width: 44px;
-      height: 44px;
-      border-radius: 6px;
+    .azad-info-strip {
+      display: flex;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .azad-info-left {
+      flex: 1.5;
+      background: var(--dark-navy);
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .azad-info-right {
+      flex: 1;
       background: var(--primary);
-      color: var(--accent);
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    .azad-inner-banner {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      background: var(--dark-navy);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .azad-pg-badge {
+      background: #22449e;
+      color: #ffffff;
+      font-size: 22px;
       font-weight: 900;
-      font-size: 15px;
-      flex-shrink: 0;
+      padding: 4px 12px;
+      border-radius: 3px;
     }
 
-    .paper-heading { font-size: 21px; font-weight: 900; }
-
-    .slots-grid { display: grid; gap: 10px; }
-    .slots-broadsheet { grid-template-columns: repeat(3, 1fr); }
-    .slots-tabloid { grid-template-columns: repeat(2, 1fr); }
-    .slots-magazine { grid-template-columns: 1.4fr 1fr; }
-
-    @media (max-width: 768px) {
-      .slots-grid { grid-template-columns: 1fr; }
+    .azad-sec-pill {
+      background: var(--banner-yellow);
+      color: var(--dark-navy);
+      font-weight: 900;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 3px;
     }
 
-    .slot-box {
-      border: 1px solid #cbd5e1;
+    .azad-columns-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .cols-broadsheet { grid-template-columns: repeat(3, 1fr); }
+    .cols-tabloid { grid-template-columns: repeat(2, 1fr); }
+    .cols-magazine { grid-template-columns: 1.5fr 1fr; }
+
+    @media (max-width: 820px) {
+      .azad-columns-grid { grid-template-columns: 1fr; }
+    }
+
+    .azad-news-box {
+      border-top: 2px solid var(--dark-navy);
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 10px;
       background: #ffffff;
-      border-radius: 4px;
-      padding: 10px;
     }
 
-    .slot-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
-    .slot-sub { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-    .slot-text { font-size: 12.5px; line-height: 1.45; }
+    .azad-box-head {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: #0f172a;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .azad-box-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: system-ui, sans-serif;
+    }
+
+    .azad-box-body {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #111827;
+      text-align: justify;
+    }
 
     .alert-box {
       margin-top: 8px;
@@ -337,28 +389,27 @@
   </style>
 </head>
 <body>
-  <!-- LEFT SIDEBAR -->
   <aside class="left-sidebar">
     <div class="sb-header">
       <div class="sb-title">SUPER ADMIN DESK</div>
-      <div class="sb-sub">PC EDITION &amp; LAYOUT CONTROL</div>
+      <div class="sb-sub">AZAD TELANGANA EDITION CONTROL</div>
     </div>
 
     <div class="sb-section-label">Navigation</div>
-    <button type="button" class="sb-link active" data-target="sec-hierarchy" onclick="goSection('sec-hierarchy', this)">
+    <button type="button" class="sb-link active" onclick="goSection('sec-hierarchy', this)">
       <span>Newspapers &amp; Desk</span>
       <span>›</span>
     </button>
-    <button type="button" class="sb-link" data-target="sec-layout" onclick="goSection('sec-layout', this)">
+    <button type="button" class="sb-link" onclick="goSection('sec-layout', this)">
       <span>Title, Logo &amp; Layout</span>
       <span>›</span>
     </button>
-    <button type="button" class="sb-link" data-target="sec-compose" onclick="goSection('sec-compose', this)">
+    <button type="button" class="sb-link" onclick="goSection('sec-compose', this)">
       <span>News Entry &amp; Auto Page</span>
       <span>›</span>
     </button>
-    <button type="button" class="sb-link" data-target="sec-preview" onclick="goSection('sec-preview', this)">
-      <span>Page Layout Preview</span>
+    <button type="button" class="sb-link" onclick="goSection('sec-preview', this)">
+      <span>Newspaper Page Layout</span>
       <span>›</span>
     </button>
 
@@ -378,7 +429,6 @@
     </div>
   </aside>
 
-  <!-- RIGHT WORKSPACE -->
   <div class="pc-workspace">
     <header class="pc-topbar">
       <div class="active-tag" id="topContextTag">AZAD TELANGANA • State Desk Admin • Siddipet Reporter • Page 1 (Main)</div>
@@ -461,8 +511,8 @@
             <input type="text" id="editPaperTitle" />
           </div>
           <div>
-            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Logo Badge Text</label>
-            <input type="text" id="editLogoBadge" />
+            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Telugu Masthead Title</label>
+            <input type="text" id="editTeluguMasthead" />
           </div>
           <div>
             <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Layout Style</label>
@@ -504,25 +554,18 @@
         <div class="alert-box" id="statusAlert"></div>
       </section>
 
-      <!-- Live Page Layout Preview -->
+      <!-- Azad Telangana Newspaper Page Layout -->
       <section class="panel" id="sec-preview">
         <div class="panel-head">
-          <span>Pages &amp; Layout Preview</span>
+          <span>Azad Telangana Newspaper Page Layout</span>
           <span id="previewPageTag" style="font-size:12px; color:#8b0000;">Page 1 • Main</span>
         </div>
+
         <div class="pages-row" id="pagesTabsRow"></div>
-        <div class="paper-sheet">
-          <div class="paper-top">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div class="logo-mark" id="sheetLogo">AT</div>
-              <div>
-                <div class="paper-heading" id="sheetTitle">AZAD TELANGANA</div>
-                <div style="font-size:11px; color:#475569;">RNI: TGTEL/26/A9252</div>
-              </div>
-            </div>
-            <div style="font-size:11.5px; font-weight:700; color:#475569;" id="sheetMeta">Page 1 • Main</div>
-          </div>
-          <div class="slots-grid slots-broadsheet" id="sheetSlots"></div>
+
+        <div class="azad-broadsheet" id="azadPageSheet">
+          <div id="sheetHeaderArea"></div>
+          <div class="azad-columns-grid cols-broadsheet" id="sheetSlots"></div>
         </div>
       </section>
     </main>
@@ -541,6 +584,7 @@
       {
         id: "azad",
         title: "AZAD TELANGANA",
+        teluguTitle: "ఆజాద్ తెలంగాణ",
         logo: "AT",
         layout: "broadsheet",
         admins: [
@@ -567,6 +611,7 @@
       {
         id: "tot",
         title: "THE TIMES OF TELANGANA",
+        teluguTitle: "ఆజాద్ తెలంగాణ",
         logo: "TT",
         layout: "tabloid",
         admins: [
@@ -687,7 +732,7 @@
         `${activePaper.title} • ${activeAdmin.name} • ${activeReporter.name} • ${formatPageTitle(currentPage, totalPages)}`;
       document.getElementById("paperDropdown").value = activePaper.id;
       document.getElementById("editPaperTitle").value = activePaper.title;
-      document.getElementById("editLogoBadge").value = activePaper.logo || "NP";
+      document.getElementById("editTeluguMasthead").value = activePaper.teluguTitle || "ఆజాద్ తెలంగాణ";
       document.getElementById("editLayoutStyle").value = activePaper.layout || "broadsheet";
       document.getElementById("kpiStories").textContent = String(stories.length);
       document.getElementById("kpiLayout").textContent = activePaper.layout || "broadsheet";
@@ -766,6 +811,7 @@
       const created = {
         id: "p-" + Date.now(),
         title,
+        teluguTitle: title,
         logo: badge,
         layout: "broadsheet",
         admins: [{ id: "a-" + Date.now(), name: "Main Admin", defaultPage: 1, reporters: [{ id: "r-" + Date.now(), name: "Desk Reporter", defaultPage: 1 }] }]
@@ -805,12 +851,12 @@
 
     document.getElementById("btnSaveLayout").onclick = () => {
       activePaper.title = document.getElementById("editPaperTitle").value.trim() || activePaper.title;
-      activePaper.logo = document.getElementById("editLogoBadge").value.trim() || "NP";
+      activePaper.teluguTitle = document.getElementById("editTeluguMasthead").value.trim() || "ఆజాద్ తెలంగాణ";
       activePaper.layout = document.getElementById("editLayoutStyle").value;
       saveState();
       renderHierarchy();
       renderSheetPreview();
-      showAlert("ok", `Saved title, logo, and ${activePaper.layout} layout for ${activePaper.title}.`);
+      showAlert("ok", `Saved masthead & ${activePaper.layout} layout for ${activePaper.title}.`);
     };
 
     async function publishStory() {
@@ -833,7 +879,7 @@
         page: pg,
         section: sec,
         date: document.getElementById("editionDate").value,
-        title: title || `${activePaper.title} — ${formatPageTitle(pg, totalPages)}`,
+        title: title || `${activePaper.teluguTitle} — ${formatPageTitle(pg, totalPages)}`,
         body: body || ""
       };
 
@@ -869,31 +915,73 @@
 
     function renderSheetPreview() {
       const sec = getSectionName(currentPage, totalPages);
-      document.getElementById("sheetLogo").textContent = activePaper.logo || "NP";
-      document.getElementById("sheetTitle").textContent = activePaper.title;
-      document.getElementById("sheetMeta").textContent = `${formatPageTitle(currentPage, totalPages)} • ${activePaper.layout}`;
+      const dt = document.getElementById("editionDate").value || "";
       document.getElementById("previewPageTag").textContent = `Page ${currentPage} • ${sec}`;
 
+      const hdrArea = document.getElementById("sheetHeaderArea");
+      if (currentPage === 1) {
+        hdrArea.innerHTML = `
+          <div class="azad-masthead">
+            <div class="azad-telugu-title">${activePaper.teluguTitle || "ఆజాద్ తెలంగాణ"}</div>
+            <div class="azad-sub-row">
+              <span>${activePaper.title}</span>
+              <span>RNI: TGTEL/26/A9252</span>
+            </div>
+          </div>
+          <div class="azad-info-strip">
+            <div class="azad-info-left">
+              <span>Date: ${dt}</span>
+              <span>Pages: ${totalPages}</span>
+              <span>Last 2: P${totalPages - 1} Sports · P${totalPages} Cinema</span>
+            </div>
+            <div class="azad-info-right">Editor: Srinivas Reddy</div>
+          </div>
+        `;
+      } else {
+        hdrArea.innerHTML = `
+          <div class="azad-inner-banner">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="azad-pg-badge">${String(currentPage).padStart(2, "0")}</div>
+              <div>
+                <div style="font-size:17px; font-weight:900;">${activePaper.teluguTitle || "ఆజాద్ తెలంగాణ"}</div>
+                <div style="font-size:11px; color:#cbd5e1;">${activePaper.title} • ${dt}</div>
+              </div>
+            </div>
+            <div class="azad-sec-pill">${sec.toUpperCase()}</div>
+          </div>
+        `;
+      }
+
       const slots = document.getElementById("sheetSlots");
-      slots.className = `slots-grid slots-${activePaper.layout || "broadsheet"}`;
+      slots.className = `azad-columns-grid cols-${activePaper.layout || "broadsheet"}`;
 
       const pageItems = stories.filter(s => s.paperId === activePaper.id && Number(s.page) === Number(currentPage));
       if (!pageItems.length) {
         slots.innerHTML = `
-          <div class="slot-box">
-            <div class="slot-title">${formatPageTitle(currentPage, totalPages)}</div>
-            <div class="slot-sub">Admin: ${activeAdmin.name} • Reporter: ${activeReporter.name}</div>
-            <div class="slot-text">No stories assigned to this page yet.</div>
+          <div class="azad-news-box">
+            <div class="azad-box-head">${formatPageTitle(currentPage, totalPages)} — Lead News Slot</div>
+            <div class="azad-box-meta">Admin: ${activeAdmin.name} • Reporter: ${activeReporter.name}</div>
+            <div class="azad-box-body">Publish a story above to fill this newspaper column layout automatically.</div>
+          </div>
+          <div class="azad-news-box">
+            <div class="azad-box-head">Column 2 News Block</div>
+            <div class="azad-box-meta">Section: ${sec}</div>
+            <div class="azad-box-body">Ready for reporter desk updates on Page ${currentPage}.</div>
+          </div>
+          <div class="azad-news-box">
+            <div class="azad-box-head">Column 3 News Block</div>
+            <div class="azad-box-meta">Total Pages: ${totalPages}</div>
+            <div class="azad-box-body">Last two pages remain locked to Sports and Cinema.</div>
           </div>
         `;
         return;
       }
 
       slots.innerHTML = pageItems.map(s => `
-        <div class="slot-box">
-          <div class="slot-title">${s.title}</div>
-          <div class="slot-sub">${s.adminName} → ${s.reporterName} • ${s.date}</div>
-          <div class="slot-text">${s.body}</div>
+        <div class="azad-news-box">
+          <div class="azad-box-head">${s.title}</div>
+          <div class="azad-box-meta">${s.adminName} → ${s.reporterName} • ${s.date}</div>
+          <div class="azad-box-body">${s.body}</div>
         </div>
       `).join("");
     }
