@@ -1,24 +1,18 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AZAD TELANGANA — Super Admin Desk</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Mandali&family=Noto+Sans+Telugu:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <title>Super Admin Desk — Newspaper & Layout Control</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --primary: #8b0000;
-      --primary-dark: #5e0000;
       --accent: #d4af37;
       --sidebar-bg: #0f172a;
       --sidebar-hover: #1e293b;
-      --sub-bg: #162033;
-      --top-bg: #ffffff;
-      --main-bg: #eef2f5;
-      --card-bg: #ffffff;
+      --bg: #eef2f5;
+      --card: #ffffff;
       --ink: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
@@ -27,67 +21,31 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Noto Sans Telugu", "Mandali", system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: var(--main-bg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--ink);
-      min-height: 100vh;
       display: flex;
+      min-height: 100vh;
     }
 
-    /* Left Sidebar */
     .sidebar {
-      width: 265px;
-      min-width: 265px;
+      width: 250px;
+      min-width: 250px;
       background: var(--sidebar-bg);
       color: #f8fafc;
-      min-height: 100vh;
       display: flex;
       flex-direction: column;
       border-right: 1px solid #1e293b;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    .sidebar-brand {
+    .brand {
       padding: 16px;
+      border-bottom: 1px solid #1e293b;
       background: #090d16;
-      border-bottom: 1px solid #1e293b;
     }
 
-    .sidebar-brand .te {
-      font-family: "Noto Sans Telugu", sans-serif;
-      font-size: 18px;
-      font-weight: 900;
-      color: #fca5a5;
-    }
-
-    .sidebar-brand .en {
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      color: #94a3b8;
-      margin-top: 2px;
-      font-weight: 700;
-    }
-
-    .role-chip {
-      margin-top: 8px;
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #166534;
-      color: #dcfce7;
-    }
-
-    .role-chip.locked {
-      background: #991b1b;
-      color: #fee2e2;
-    }
-
-    .nav-group {
-      padding: 8px 0;
-      border-bottom: 1px solid #1e293b;
-    }
+    .brand-title { font-size: 16px; font-weight: 800; color: #fca5a5; }
+    .brand-sub { font-size: 11px; color: #94a3b8; letter-spacing: 1px; margin-top: 2px; }
 
     .nav-btn {
       width: 100%;
@@ -99,244 +57,116 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
     }
 
     .nav-btn:hover { background: var(--sidebar-hover); }
-    .nav-btn.active { background: var(--primary); color: #ffffff; }
+    .nav-btn.active { background: var(--primary); color: #fff; }
 
-    .sub-menu {
-      display: none;
-      background: var(--sub-bg);
-      padding: 4px 0;
-    }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
-    .sub-menu.open { display: block; }
-
-    .sub-btn {
-      width: 100%;
-      background: transparent;
-      color: #cbd5e1;
-      border: none;
-      padding: 8px 16px 8px 34px;
-      text-align: left;
-      font-size: 12.5px;
-      cursor: pointer;
-      display: block;
-    }
-
-    .sub-btn:hover { background: #24334d; color: #ffffff; }
-    .sub-btn.active { color: var(--accent); font-weight: 700; }
-
-    /* Right Workspace */
-    .workspace {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    /* Top Paper Editing Bar */
-    .top-editor-bar {
-      background: var(--top-bg);
+    .topbar {
+      background: #fff;
       border-bottom: 1px solid var(--border);
       padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-
-    .context-pill {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary);
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      padding: 5px 10px;
-      border-radius: 5px;
-    }
-
-    .top-edit-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .top-edit-controls select,
-    .top-edit-controls input[type="date"],
-    .top-edit-controls button {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 9px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .top-edit-controls button.primary-action {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .top-edit-controls button.add-page-btn {
-      background: #14214d;
-      color: #ffd400;
-      border-color: #14214d;
-    }
-
-    .top-edit-controls a.view-link {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 5px;
-      background: #0f172a;
-      color: #ffffff;
-      text-decoration: none;
-    }
-
-    /* Main Content Area */
-    .content-area {
-      padding: 18px;
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 900px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; min-height: auto; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .stat-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-
-    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 20px; font-weight: 900; color: var(--ink); margin-top: 3px; }
-
-    .pages-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .page-chip {
-      padding: 5px 10px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .page-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .page-chip.last-two {
-      border-color: #b45309;
-      background: #fefce8;
-      color: #78350f;
-    }
-
-    .page-chip.last-two.active {
-      background: #b45309;
-      color: #fff;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--ink);
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
 
-    .hierarchy-chain {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+    .pill {
+      background: #fef2f2;
+      color: var(--primary);
+      border: 1px solid #fecaca;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    @media (max-width: 820px) {
-      .hierarchy-chain { grid-template-columns: 1fr; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    select, input[type="text"], input[type="date"], textarea {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+      width: 100%;
     }
 
-    .col-box {
+    .controls select, .controls input[type="date"], .controls button {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button {
+      padding: 7px 12px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .container { padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; min-height: auto; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .box {
       border: 1px solid #e2e8f0;
+      background: #f8fafc;
       border-radius: 6px;
       padding: 10px;
-      background: #f8fafc;
     }
 
-    .col-box h4 {
-      font-family: system-ui, sans-serif;
-      font-size: 12.5px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
+    .box h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
 
-    .entity-item {
-      padding: 8px 10px;
-      border-radius: 5px;
+    .item-row {
+      background: #fff;
       border: 1px solid #cbd5e1;
-      background: #ffffff;
-      margin-bottom: 7px;
+      border-radius: 5px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
@@ -344,396 +174,213 @@
       font-size: 13px;
     }
 
-    .entity-item:hover { border-color: var(--primary); }
-    .entity-item.selected { background: #fef2f2; border-color: var(--primary); font-weight: 700; }
+    .item-row.active { border-color: var(--primary); background: #fef2f2; font-weight: 700; }
 
-    .inline-add-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
+    .add-row { display: flex; gap: 6px; margin-top: 8px; }
+
+    .pages-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pg-btn { padding: 6px 10px; font-size: 12px; border-radius: 5px; }
+    .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pg-btn.special { background: #fefce8; border-color: #b45309; color: #78350f; }
+    .pg-btn.special.active { background: #b45309; color: #fff; }
+
+    /* Newspaper Layout Preview */
+    .paper-preview {
+      border: 2px solid #0f172a;
+      background: #fffdf7;
+      padding: 14px;
+      border-radius: 4px;
     }
 
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .field-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 600px) {
-      .field-row, .field-row-3 { grid-template-columns: 1fr; }
-    }
-
-    label {
-      display: block;
-      font-family: system-ui, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      font-size: 13.5px;
-      font-family: inherit;
-      background: #ffffff;
-    }
-
-    textarea { min-height: 110px; resize: vertical; }
-
-    .btn-red {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 5px;
-      font-family: system-ui, sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-dark {
-      background: #0f172a;
-      color: #ffffff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 5px;
-      font-family: system-ui, sans-serif;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-light {
-      background: #e2e8f0;
-      color: #0f172a;
-      border: none;
-      padding: 7px 11px;
-      border-radius: 5px;
-      font-family: system-ui, sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .status-banner {
-      padding: 9px 12px;
-      border-radius: 5px;
-      font-family: system-ui, sans-serif;
-      font-size: 12.5px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    .status-banner.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .status-banner.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
-    .story-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 10px 12px;
-      background: #f8fafc;
-      margin-bottom: 8px;
+    .masthead {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      border-bottom: 3px double #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .story-meta {
-      font-size: 11.5px;
-      color: var(--muted);
-      font-family: system-ui, sans-serif;
-      margin-top: 3px;
+    .masthead-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
     }
 
-    .badge-status {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
+    .masthead-title { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; }
+    .masthead-meta { font-size: 11px; color: var(--muted); text-align: right; }
+
+    .layout-grid { display: grid; gap: 10px; }
+    .layout-broadsheet { grid-template-columns: repeat(3, 1fr); }
+    .layout-tabloid { grid-template-columns: repeat(2, 1fr); }
+    .layout-magazine { grid-template-columns: 1.4fr 1fr; }
+    @media (max-width: 768px) { .layout-grid { grid-template-columns: 1fr; } }
+
+    .news-slot {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 10px;
       border-radius: 4px;
-      background: #dbeafe;
-      color: #1e40af;
-      margin-left: 6px;
     }
+
+    .news-slot-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .news-slot-meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .news-slot-body { font-size: 12.5px; line-height: 1.45; }
+
+    .msg { margin-top: 8px; padding: 8px 10px; border-radius: 5px; font-size: 12.5px; display: none; }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; }
+    .msg.err { display: block; background: #fee2e2; color: #991b1b; }
   </style>
 </head>
 <body>
-
-  <!-- LEFT SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="te">ఆజాద్ తెలంగాణ</div>
-      <div class="en">SUPER ADMIN DESK</div>
-      <div class="role-chip locked" id="sidebarRoleChip">🔒 Admin Locked</div>
+    <div class="brand">
+      <div class="brand-title">SUPER ADMIN DESK</div>
+      <div class="brand-sub">NEWSPAPER &amp; LAYOUT CONTROL</div>
     </div>
-
-    <div class="nav-group">
-      <button type="button" class="nav-btn active" id="dashToggleBtn">
-        <span>Dashboard</span>
-        <span id="dashArrow">▼</span>
-      </button>
-      <div class="sub-menu open" id="dashSubMenu">
-        <button type="button" class="sub-btn active" data-section="overview">Overview &amp; Stats</button>
-        <button type="button" class="sub-btn" data-section="hierarchy">Newspapers → Admins → Reporters</button>
-        <button type="button" class="sub-btn" data-section="editor">Paper Editing Desk</button>
-        <button type="button" class="sub-btn" data-section="editions">Editions &amp; Archive</button>
-        <button type="button" class="sub-btn" data-section="roles">Super Admin &amp; Security</button>
-      </div>
-    </div>
-
-    <div class="nav-group">
-      <button type="button" class="nav-btn" data-section="hierarchy">
-        <span>Newspapers List</span>
-        <span>›</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="hierarchy">
-        <span>Admins List</span>
-        <span>›</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="hierarchy">
-        <span>Reporters List</span>
-        <span>›</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="editor">
-        <span>Paper Editing</span>
-        <span>›</span>
-      </button>
-      <button type="button" class="nav-btn" data-section="roles">
-        <span>Admin Access / PIN</span>
-        <span>›</span>
-      </button>
-    </div>
+    <button type="button" class="nav-btn active" onclick="jumpTo('hierarchyCard')">Newspapers / Admins / Reporters</button>
+    <button type="button" class="nav-btn" onclick="jumpTo('layoutCard')">Title Layout &amp; Logo</button>
+    <button type="button" class="nav-btn" onclick="jumpTo('composeCard')">News Desk &amp; Auto Page</button>
+    <button type="button" class="nav-btn" onclick="jumpTo('previewCard')">Live Page Layout Preview</button>
   </aside>
 
-  <!-- RIGHT WORKSPACE -->
-  <div class="workspace">
-
-    <!-- TOP PAPER EDITING OPTIONS BAR -->
-    <header class="top-editor-bar">
-      <div class="context-pill" id="activeContextPill">
-        AZAD TELANGANA • Admin: State Desk Admin • Reporter: Siddipet Reporter • Page 1 (Main)
-      </div>
-
-      <div class="top-edit-controls">
-        <select id="topPaperSelect" aria-label="Newspaper">
-          <option value="AZAD TELANGANA">AZAD TELANGANA</option>
-          <option value="THE TIMES OF TELANGANA">THE TIMES OF TELANGANA</option>
-        </select>
-
-        <input type="date" id="topDateInput" aria-label="Edition Date" />
-
-        <select id="topPageSelect" aria-label="Page"></select>
-
-        <button type="button" class="add-page-btn" id="addPageBtn" title="Add New Page (Last 2 stay Sports & Cinema)">+ Add Page</button>
-        <button type="button" id="removePageBtn" title="Remove Extra Page (Minimum 8 Pages)">- Page</button>
-        <button type="button" id="topBoldBtn" title="Add Emphasis">B</button>
-        <button type="button" id="topCleanBtn" title="Clean Matter & Add Place">Clean</button>
-        <button type="button" id="topClearBtn">Clear</button>
-        <button type="button" class="primary-action" id="topPublishBtn">Publish</button>
-        <a href="index.html" class="view-link">View E-Paper</a>
+  <div class="main">
+    <header class="topbar">
+      <div class="pill" id="contextBadge">AZAD TELANGANA • State Admin • Siddipet Reporter • Page 1 (Main)</div>
+      <div class="controls">
+        <select id="topPaperSelect"></select>
+        <input type="date" id="topDate" />
+        <select id="topPageSelect"></select>
+        <button type="button" class="btn-dark" id="addPageBtn">+ Add Page</button>
+        <button type="button" id="removePageBtn">- Page</button>
+        <button type="button" class="btn-primary" id="topPublishBtn">Publish &amp; Auto-Assign</button>
       </div>
     </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="content-area">
-
-      <!-- OVERVIEW STATS + DYNAMIC PAGES BAR -->
-      <section class="card" id="overviewSection">
-        <div class="card-title">
-          <span>Edition Pages Manager (Default 8 Pages • Last 2 Pages Always Sports &amp; Cinema)</span>
-          <button type="button" class="btn-dark" id="cardAddPageBtn">+ Add Page</button>
+    <main class="container">
+      <!-- 1. Newspapers -> Admins -> Reporters -->
+      <section class="card" id="hierarchyCard">
+        <div class="card-head">
+          <span>Newspapers → Admins → Reporters Hierarchy</span>
+          <span id="pageRuleInfo" style="font-size:12px; color:#475569;">Total Pages: 8 (Last 2: Sports &amp; Cinema)</span>
         </div>
-
-        <div class="stats-grid" style="margin-bottom:10px;">
-          <div class="stat-box">
-            <div class="stat-label">Total Pages</div>
-            <div class="stat-val" id="statTotalPages">8</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Published Articles</div>
-            <div class="stat-val" id="statArticlesCount">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Active Reporters</div>
-            <div class="stat-val" id="statReportersCount">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Saved Editions</div>
-            <div class="stat-val" id="statEditionsCount">0</div>
-          </div>
-        </div>
-
-        <div class="pages-strip" id="pagesStrip"></div>
-      </section>
-
-      <!-- 1. Newspapers -> Admins -> Reporters Chain -->
-      <section class="card" id="hierarchySection">
-        <div class="card-title">
-          <span>Newspapers → Admins → Reporters &amp; Editing Chain</span>
-          <span style="font-size:12px; color:#475569;">Select any level or add new reporter/desk</span>
-        </div>
-
-        <div class="hierarchy-chain">
-          <div class="col-box">
-            <h4>1. Newspapers List</h4>
-            <div id="newspapersList"></div>
+        <div class="grid-3">
+          <div class="box">
+            <h4>Newspapers</h4>
+            <div id="papersList"></div>
+            <div class="add-row">
+              <input type="text" id="newPaperName" placeholder="New Newspaper Title..." />
+              <button type="button" class="btn-dark" id="addPaperBtn">Add</button>
+            </div>
           </div>
 
-          <div class="col-box">
-            <h4>2. Admins List</h4>
+          <div class="box">
+            <h4>Admins (Under Selected Newspaper)</h4>
             <div id="adminsList"></div>
-            <div class="inline-add-row">
-              <input type="text" id="newAdminName" placeholder="New Admin name..." />
-              <button type="button" class="btn-dark" id="addAdminBtn">+ Add</button>
+            <div class="add-row">
+              <input type="text" id="newAdminName" placeholder="New Admin..." />
+              <select id="newAdminPage" style="width:90px;"></select>
+              <button type="button" class="btn-dark" id="addAdminBtn">Add</button>
             </div>
           </div>
 
-          <div class="col-box">
-            <h4>3. Reporters List &amp; Editing</h4>
+          <div class="box">
+            <h4>Reporters (Under Selected Admin)</h4>
             <div id="reportersList"></div>
-            <div class="inline-add-row">
+            <div class="add-row">
               <input type="text" id="newReporterName" placeholder="New Reporter..." />
-              <select id="newReporterPage" style="width:92px;"></select>
-              <button type="button" class="btn-red" id="addReporterBtn">+ Add</button>
+              <select id="newReporterPage" style="width:90px;"></select>
+              <button type="button" class="btn-primary" id="addReporterBtn">Add</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 2. Paper Editing & Published Stories -->
-      <div class="grid-2" id="editorSection">
-        <section class="card">
-          <div class="card-title">
-            <span>Paper Editing Desk</span>
-            <span id="editorAssignedBadge" style="font-size:12px; color:#8b0000;"></span>
+      <!-- 2. Newspaper Title Layout & Logo Config -->
+      <section class="card" id="layoutCard">
+        <div class="card-head">
+          <span>Newspaper Title Layout &amp; Logo Settings</span>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569;">Newspaper Title</label>
+            <input type="text" id="cfgTitle" />
           </div>
-
-          <div class="field-row-3">
-            <div>
-              <label for="editDate">Edition Date</label>
-              <input type="date" id="editDate" />
-            </div>
-            <div>
-              <label for="editPage">Page Number</label>
-              <select id="editPage"></select>
-            </div>
-            <div>
-              <label for="editStatus">Approval Status</label>
-              <select id="editStatus">
-                <option value="Published">Published</option>
-                <option value="Approved">Approved</option>
-                <option value="Pending">Pending Review</option>
-                <option value="Draft">Draft</option>
-              </select>
-            </div>
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569;">Logo Text / Badge</label>
+            <input type="text" id="cfgLogoText" />
           </div>
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569;">Layout Template by Title</label>
+            <select id="cfgLayoutStyle">
+              <option value="broadsheet">Broadsheet (3-Column Classic)</option>
+              <option value="tabloid">Tabloid (2-Column Crisp)</option>
+              <option value="magazine">Feature / Magazine (Lead + Side)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button type="button" class="btn-dark" id="saveLayoutBtn">Save Title Layout &amp; Logo</button>
+        </div>
+      </section>
 
-          <div class="field-row">
-            <div>
-              <label for="editPlace">Place Line (ఉదా: సిద్దిపేట:, హైదరాబాద్:)</label>
-              <input type="text" id="editPlace" placeholder="సిద్దిపేట:" />
+      <!-- 3. News Entry & Auto Page Assignment -->
+      <section class="card" id="composeCard">
+        <div class="card-head">
+          <span>News Submission (Auto-Assigns to Newspaper &amp; Page)</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569;">Headline</label>
+            <input type="text" id="newsHeadline" placeholder="Enter news headline..." />
+          </div>
+          <div>
+            <label style="font-size:12px; font-weight:700; color:#475569;">Target Page (Auto-set from Admin/Reporter)</label>
+            <select id="newsPageSelect"></select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:12px; font-weight:700; color:#475569;">News Matter</label>
+          <textarea id="newsBody" rows="4" placeholder="Enter news story..."></textarea>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-primary" id="publishNewsBtn">Publish News</button>
+          <button type="button" id="clearNewsBtn">Clear</button>
+        </div>
+        <div class="msg" id="statusMsg"></div>
+      </section>
+
+      <!-- 4. Pages Strip & Live Page Layout Preview -->
+      <section class="card" id="previewCard">
+        <div class="card-head">
+          <span>Pages &amp; Live Newspaper Layout Preview</span>
+          <span id="activePageRoleLabel" style="font-size:12px; color:#8b0000;">Page 1 • Main</span>
+        </div>
+
+        <div class="pages-bar" id="pagesBar"></div>
+
+        <div class="paper-preview" id="paperPreviewBox">
+          <div class="masthead">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="masthead-logo" id="previewLogo">AT</div>
+              <div>
+                <div class="masthead-title" id="previewPaperTitle">AZAD TELANGANA</div>
+                <div style="font-size:11px; color:#475569;" id="previewSubline">RNI: TGTEL/26/A9252</div>
+              </div>
             </div>
-            <div>
-              <label for="editHeadline">Headline</label>
-              <input type="text" id="editHeadline" placeholder="Enter news headline..." />
-            </div>
+            <div class="masthead-meta" id="previewMeta">Page 1 • Main</div>
           </div>
-
-          <div style="margin-bottom:12px;">
-            <label for="editBody">Page / News Matter</label>
-            <textarea id="editBody" placeholder="Enter news matter for selected newspaper, admin, reporter and page..."></textarea>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-red" id="saveStoryBtn">Publish Story</button>
-            <button type="button" class="btn-dark" id="cleanMatterBtn">Clean Matter</button>
-            <button type="button" class="btn-light" id="resetFormBtn">Reset</button>
-          </div>
-
-          <div class="status-banner" id="statusBanner"></div>
-        </section>
-
-        <section class="card">
-          <div class="card-title">
-            <span>Published Items</span>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <select id="filterPageSelect" style="width:auto; padding:5px 8px; font-size:12px;"></select>
-              <button type="button" class="btn-light" id="refreshStoriesBtn">Refresh</button>
-            </div>
-          </div>
-          <div id="storiesContainer">Loading...</div>
-        </section>
-      </div>
-
-      <!-- 3. Editions & Archive + Super Admin Security -->
-      <div class="grid-2">
-        <section class="card" id="editionsSection">
-          <div class="card-title">
-            <span>Editions &amp; Archive</span>
-            <button type="button" class="btn-dark" id="saveEditionBtn">Save Edition Snapshot</button>
-          </div>
-
-          <div class="field-row-3">
-            <div>
-              <label for="edVolume">సంపుటి (Volume)</label>
-              <input type="text" id="edVolume" value="సంపుటి: 1" />
-            </div>
-            <div>
-              <label for="edIssue">సంచిక (Issue)</label>
-              <input type="text" id="edIssue" value="సంచిక: 44" />
-            </div>
-            <div>
-              <label for="edPrice">వెల (Price)</label>
-              <input type="text" id="edPrice" value="వెల : 8" />
-            </div>
-          </div>
-
-          <div id="editionsList"></div>
-        </section>
-
-        <section class="card" id="rolesSection">
-          <div class="card-title">
-            <span>Super Admin Access &amp; PIN Control</span>
-          </div>
-
-          <div class="field-row">
-            <div>
-              <label for="adminNameInput">Chief Editor / Super Admin</label>
-              <input type="text" id="adminNameInput" value="బద్దిపడిగ శ్రీనివాస్ రెడ్డి" />
-            </div>
-            <div>
-              <label for="adminPinInput">Admin PIN (Default: 9394)</label>
-              <input type="password" id="adminPinInput" placeholder="Enter PIN" />
-            </div>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn-red" id="unlockAdminBtn">Unlock Super Admin</button>
-            <button type="button" class="btn-dark" id="setPinBtn">Update PIN</button>
-            <button type="button" class="btn-light" id="lockAdminBtn">Lock</button>
-            <button type="button" class="btn-light" id="exportJsonBtn">Export JSON</button>
-          </div>
-        </section>
-      </div>
-
+          <div class="layout-grid layout-broadsheet" id="previewSlots"></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -743,593 +390,367 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     const MIN_PAGES = 8;
-    function getSavedTotalPages() {
-      const n = parseInt(localStorage.getItem("azad_total_pages") || String(MIN_PAGES), 10);
-      return Number.isFinite(n) && n >= MIN_PAGES ? n : MIN_PAGES;
-    }
-    let totalPages = getSavedTotalPages();
-    let currentPageNum = 1;
+    let totalPages = Math.max(MIN_PAGES, parseInt(localStorage.getItem("sa_total_pages") || "8", 10) || 8);
+    let activePage = 1;
 
-    // Last 2 pages are ALWAYS Sports (totalPages - 1) and Cinema (totalPages)
-    function getPageRoleLabel(pageNum, count = totalPages) {
-      const p = Number(pageNum);
-      if (p === 1) return "Main";
-      if (p === count) return "Cinema";
-      if (p === count - 1) return "Sports";
-      return "General";
-    }
-
-    function getPageOptionText(pageNum, count = totalPages) {
-      const role = getPageRoleLabel(pageNum, count);
-      return role === "General" ? `Page ${pageNum}` : `Page ${pageNum} (${role})`;
-    }
-
-    function rebuildPageSelectors(keepPage = currentPageNum) {
-      const clampedPage = Math.min(Math.max(1, Number(keepPage) || 1), totalPages);
-      currentPageNum = clampedPage;
-
-      const topSel = document.getElementById("topPageSelect");
-      const editSel = document.getElementById("editPage");
-      const repSel = document.getElementById("newReporterPage");
-      const filterSel = document.getElementById("filterPageSelect");
-
-      const optsHtml = Array.from({ length: totalPages }, (_, idx) => {
-        const p = idx + 1;
-        return `<option value="${p}">${getPageOptionText(p, totalPages)}</option>`;
-      }).join("");
-
-      topSel.innerHTML = optsHtml;
-      editSel.innerHTML = optsHtml;
-      repSel.innerHTML = optsHtml;
-
-      const prevFilter = filterSel.value || "all";
-      filterSel.innerHTML = `<option value="all">All Pages</option>` + optsHtml;
-      filterSel.value = Array.from(filterSel.options).some(o => o.value === prevFilter) ? prevFilter : "all";
-
-      topSel.value = String(currentPageNum);
-      editSel.value = String(currentPageNum);
-
-      document.getElementById("statTotalPages").textContent = String(totalPages);
-
-      const strip = document.getElementById("pagesStrip");
-      strip.innerHTML = Array.from({ length: totalPages }, (_, idx) => {
-        const p = idx + 1;
-        const role = getPageRoleLabel(p, totalPages);
-        const isLastTwo = p === totalPages || p === totalPages - 1;
-        const activeCls = p === currentPageNum ? "active" : "";
-        const lastTwoCls = isLastTwo ? "last-two" : "";
-        return `<button type="button" class="page-chip ${lastTwoCls} ${activeCls}" onclick="setActivePage(${p})">P${p}${role !== "General" ? " · " + role : ""}</button>`;
-      }).join("");
-    }
-
-    function addEditionPage() {
-      totalPages += 1;
-      localStorage.setItem("azad_total_pages", String(totalPages));
-      const newSportsPage = totalPages - 1;
-      rebuildPageSelectors(newSportsPage);
-      updateContextUI();
-      showBanner("ok", `New page added! Total pages: ${totalPages}. Last 2 pages are now Page ${totalPages - 1} (Sports) & Page ${totalPages} (Cinema).`);
-    }
-
-    function removeEditionPage() {
-      if (totalPages <= MIN_PAGES) {
-        showBanner("err", `Minimum ${MIN_PAGES} pages required.`);
-        return;
-      }
-      totalPages -= 1;
-      localStorage.setItem("azad_total_pages", String(totalPages));
-      rebuildPageSelectors(Math.min(currentPageNum, totalPages));
-      updateContextUI();
-      showBanner("ok", `Page removed! Total pages: ${totalPages}. Last 2 pages are Page ${totalPages - 1} (Sports) & Page ${totalPages} (Cinema).`);
-    }
-
-    const DEFAULT_DESK = [
+    let papers = JSON.parse(localStorage.getItem("sa_papers") || "null") || [
       {
         id: "azad",
-        name: "AZAD TELANGANA",
+        title: "AZAD TELANGANA",
+        logoText: "AT",
+        layout: "broadsheet",
         admins: [
           {
             id: "adm-1",
-            name: "State Desk Admin",
+            name: "State Admin",
+            defaultPage: 1,
             reporters: [
-              { id: "rep-1", name: "Siddipet Reporter", defaultPage: "1" },
-              { id: "rep-2", name: "Hyderabad Bureau", defaultPage: "2" }
+              { id: "rep-1", name: "Siddipet Reporter", defaultPage: 1 },
+              { id: "rep-2", name: "Hyderabad Reporter", defaultPage: 2 }
             ]
           },
           {
             id: "adm-2",
             name: "Districts Admin",
+            defaultPage: 3,
             reporters: [
-              { id: "rep-3", name: "Warangal Reporter", defaultPage: "3" },
-              { id: "rep-4", name: "Karimnagar Reporter", defaultPage: "4" }
+              { id: "rep-3", name: "Warangal Reporter", defaultPage: 3 },
+              { id: "rep-4", name: "Karimnagar Reporter", defaultPage: 4 }
             ]
           }
         ]
       },
       {
         id: "tot",
-        name: "THE TIMES OF TELANGANA",
+        title: "THE TIMES OF TELANGANA",
+        logoText: "TT",
+        layout: "tabloid",
         admins: [
           {
             id: "adm-3",
-            name: "Digital Desk Admin",
+            name: "Metro Admin",
+            defaultPage: 1,
             reporters: [
-              { id: "rep-5", name: "Metro Reporter", defaultPage: "1" },
-              { id: "rep-6", name: "Policy Reporter", defaultPage: "2" }
+              { id: "rep-5", name: "City Reporter", defaultPage: 1 },
+              { id: "rep-6", name: "Sports & Cinema Desk", defaultPage: 7 }
             ]
           }
         ]
       }
     ];
 
-    function loadDeskData() {
-      try {
-        const saved = JSON.parse(localStorage.getItem("azad_desk_hierarchy") || "null");
-        return Array.isArray(saved) && saved.length ? saved : DEFAULT_DESK;
-      } catch {
-        return DEFAULT_DESK;
-      }
+    let stories = JSON.parse(localStorage.getItem("sa_stories") || "[]");
+    let selectedPaper = papers[0];
+    let selectedAdmin = selectedPaper.admins[0];
+    let selectedReporter = selectedAdmin.reporters[0];
+
+    document.getElementById("topDate").value = new Date().toISOString().split("T")[0];
+
+    // Last 2 pages are ALWAYS Sports and Cinema
+    function getPageSection(pg, count = totalPages) {
+      const n = Number(pg);
+      if (n === 1) return "Main";
+      if (n === count) return "Cinema";
+      if (n === count - 1) return "Sports";
+      return "General";
     }
 
-    function saveDeskData() {
-      localStorage.setItem("azad_desk_hierarchy", JSON.stringify(deskData));
-      updateStats();
+    function formatPageLabel(pg, count = totalPages) {
+      const sec = getPageSection(pg, count);
+      return sec === "General" ? `Page ${pg}` : `Page ${pg} (${sec})`;
     }
 
-    let deskData = loadDeskData();
-    let selectedPaper = deskData[0];
-    let selectedAdmin = deskData[0].admins[0];
-    let selectedReporter = deskData[0].admins[0].reporters[0];
-    let latestArticles = [];
-
-    const todayStr = new Date().toISOString().split("T")[0];
-    const topDateInput = document.getElementById("topDateInput");
-    const editDate = document.getElementById("editDate");
-    const topPageSelect = document.getElementById("topPageSelect");
-    const editPage = document.getElementById("editPage");
-    const editStatus = document.getElementById("editStatus");
-    const editPlace = document.getElementById("editPlace");
-    const topPaperSelect = document.getElementById("topPaperSelect");
-    const editHeadline = document.getElementById("editHeadline");
-    const editBody = document.getElementById("editBody");
-    const activeContextPill = document.getElementById("activeContextPill");
-    const editorAssignedBadge = document.getElementById("editorAssignedBadge");
-    const statusBanner = document.getElementById("statusBanner");
-    const storiesContainer = document.getElementById("storiesContainer");
-    const filterPageSelect = document.getElementById("filterPageSelect");
-
-    topDateInput.value = todayStr;
-    editDate.value = todayStr;
-
-    document.getElementById("addPageBtn").onclick = addEditionPage;
-    document.getElementById("cardAddPageBtn").onclick = addEditionPage;
-    document.getElementById("removePageBtn").onclick = removeEditionPage;
-
-    const dashToggleBtn = document.getElementById("dashToggleBtn");
-    const dashSubMenu = document.getElementById("dashSubMenu");
-    const dashArrow = document.getElementById("dashArrow");
-
-    dashToggleBtn.onclick = () => {
-      const isOpen = dashSubMenu.classList.toggle("open");
-      dashArrow.textContent = isOpen ? "▼" : "▶";
-    };
-
-    const sectionMap = {
-      overview: "overviewSection",
-      hierarchy: "hierarchySection",
-      editor: "editorSection",
-      editions: "editionsSection",
-      roles: "rolesSection"
-    };
-
-    function scrollToSection(key) {
-      const targetId = sectionMap[key];
-      if (targetId) {
-        const el = document.getElementById(targetId);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
-      }
+    function persistAll() {
+      localStorage.setItem("sa_total_pages", String(totalPages));
+      localStorage.setItem("sa_papers", JSON.stringify(papers));
+      localStorage.setItem("sa_stories", JSON.stringify(stories));
     }
 
-    document.querySelectorAll(".sub-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        scrollToSection(btn.dataset.section);
-      };
-    });
-
-    document.querySelectorAll(".nav-group .nav-btn[data-section]").forEach(btn => {
-      btn.onclick = () => scrollToSection(btn.dataset.section);
-    });
-
-    function getAdminPin() {
-      return localStorage.getItem("azad_admin_pin") || "9394";
+    function jumpTo(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     }
 
-    function isUnlocked() {
-      return sessionStorage.getItem("azad_admin_unlocked") === "true";
+    function showMsg(type, text) {
+      const el = document.getElementById("statusMsg");
+      el.className = "msg " + type;
+      el.textContent = text;
     }
 
-    function refreshAdminChip() {
-      const chip = document.getElementById("sidebarRoleChip");
-      if (!chip) return;
-      if (isUnlocked()) {
-        chip.textContent = "👑 Super Admin Active";
-        chip.classList.remove("locked");
-      } else {
-        chip.textContent = "🔒 Admin Locked";
-        chip.classList.add("locked");
-      }
-    }
-
-    document.getElementById("unlockAdminBtn").onclick = () => {
-      const entered = (document.getElementById("adminPinInput").value || "").trim();
-      if (entered !== getAdminPin()) {
-        showBanner("err", "Invalid PIN. Default PIN is 9394.");
-        return;
-      }
-      sessionStorage.setItem("azad_admin_unlocked", "true");
-      refreshAdminChip();
-      showBanner("ok", "Super Admin unlocked successfully.");
-    };
-
-    document.getElementById("setPinBtn").onclick = () => {
-      const next = (document.getElementById("adminPinInput").value || "").trim();
-      if (next.length < 4) {
-        showBanner("err", "Enter at least 4 digits for the new PIN.");
-        return;
-      }
-      localStorage.setItem("azad_admin_pin", next);
-      showBanner("ok", "New Super Admin PIN updated.");
-    };
-
-    document.getElementById("lockAdminBtn").onclick = () => {
-      sessionStorage.removeItem("azad_admin_unlocked");
-      refreshAdminChip();
-      showBanner("ok", "Super Admin locked.");
-    };
-
-    function updateStats() {
-      document.getElementById("statTotalPages").textContent = String(totalPages);
-      document.getElementById("statArticlesCount").textContent = String(latestArticles.length);
-      const totalReporters = deskData.reduce(
-        (sum, p) => sum + p.admins.reduce((aSum, a) => aSum + a.reporters.length, 0),
-        0
-      );
-      document.getElementById("statReportersCount").textContent = String(totalReporters);
-      const editions = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
-      document.getElementById("statEditionsCount").textContent = String(editions.length);
-    }
-
-    function updateContextUI() {
-      const pageVal = parseInt(editPage.value || "1", 10);
-      const roleTag = getPageRoleLabel(pageVal, totalPages);
-      activeContextPill.textContent = `${selectedPaper.name} • ${selectedAdmin.name} • ${selectedReporter.name} • Page ${pageVal} (${roleTag})`;
-      editorAssignedBadge.textContent = `${selectedReporter.name} (${selectedAdmin.name})`;
-      topPaperSelect.value = selectedPaper.name;
-      updateStats();
-    }
-
-    window.setActivePage = function(pg) {
-      const target = Math.min(Math.max(1, Number(pg) || 1), totalPages);
-      topPageSelect.value = String(target);
-      editPage.value = String(target);
-      rebuildPageSelectors(target);
-      updateContextUI();
-    };
-
-    function renderHierarchy() {
-      const papersEl = document.getElementById("newspapersList");
-      const adminsEl = document.getElementById("adminsList");
-      const reportersEl = document.getElementById("reportersList");
-
-      papersEl.innerHTML = deskData.map(p => `
-        <div class="entity-item ${p.id === selectedPaper.id ? "selected" : ""}" onclick="selectPaper('${p.id}')">
-          <span>${p.name}</span>
-          <span>›</span>
-        </div>
-      `).join("");
-
-      adminsEl.innerHTML = selectedPaper.admins.map(a => `
-        <div class="entity-item ${a.id === selectedAdmin.id ? "selected" : ""}" onclick="selectAdmin('${a.id}')">
-          <span>${a.name}</span>
-          <span>›</span>
-        </div>
-      `).join("");
-
-      reportersEl.innerHTML = selectedAdmin.reporters.map(r => {
-        const mappedPg = Math.min(parseInt(r.defaultPage || "1", 10), totalPages);
-        return `
-          <div class="entity-item ${r.id === selectedReporter.id ? "selected" : ""}" onclick="selectReporter('${r.id}')">
-            <div>
-              <div>${r.name}</div>
-              <div style="font-size:11px; color:#64748b;">Assigned ${getPageOptionText(mappedPg, totalPages)}</div>
-            </div>
-            <span style="font-size:11px; font-weight:700; color:#8b0000;">Edit</span>
-          </div>
-        `;
+    function rebuildPageControls() {
+      activePage = Math.min(Math.max(1, activePage), totalPages);
+      const opts = Array.from({ length: totalPages }, (_, i) => {
+        const p = i + 1;
+        return `<option value="${p}">${formatPageLabel(p, totalPages)}</option>`;
       }).join("");
 
-      updateContextUI();
+      ["topPageSelect", "newsPageSelect", "newAdminPage", "newReporterPage"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel) sel.innerHTML = opts;
+      });
+
+      document.getElementById("topPageSelect").value = String(activePage);
+      document.getElementById("newsPageSelect").value = String(activePage);
+      document.getElementById("pageRuleInfo").textContent =
+        `Total Pages: ${totalPages} (Last 2: Page ${totalPages - 1} Sports & Page ${totalPages} Cinema)`;
+
+      document.getElementById("pagesBar").innerHTML = Array.from({ length: totalPages }, (_, i) => {
+        const p = i + 1;
+        const sec = getPageSection(p, totalPages);
+        const isLastTwo = p === totalPages || p === totalPages - 1;
+        return `<button type="button" class="pg-btn ${isLastTwo ? "special" : ""} ${p === activePage ? "active" : ""}" onclick="selectPage(${p})">P${p}${sec !== "General" ? " · " + sec : ""}</button>`;
+      }).join("");
     }
 
-    window.selectPaper = function(paperId) {
-      const p = deskData.find(x => x.id === paperId);
+    window.selectPage = function(pg) {
+      activePage = Math.min(Math.max(1, Number(pg) || 1), totalPages);
+      rebuildPageControls();
+      renderPreview();
+      updateBadge();
+    };
+
+    document.getElementById("addPageBtn").onclick = () => {
+      totalPages += 1;
+      activePage = totalPages - 1; // focus new Sports page
+      persistAll();
+      rebuildPageControls();
+      renderHierarchy();
+      renderPreview();
+      updateBadge();
+      showMsg("ok", `Added page. Total pages: ${totalPages}. Last 2 pages are Page ${totalPages - 1} (Sports) & Page ${totalPages} (Cinema).`);
+    };
+
+    document.getElementById("removePageBtn").onclick = () => {
+      if (totalPages <= MIN_PAGES) {
+        showMsg("err", `Minimum ${MIN_PAGES} pages required.`);
+        return;
+      }
+      totalPages -= 1;
+      persistAll();
+      rebuildPageControls();
+      renderHierarchy();
+      renderPreview();
+      updateBadge();
+      showMsg("ok", `Removed page. Total pages: ${totalPages}.`);
+    };
+
+    function updateBadge() {
+      document.getElementById("contextBadge").textContent =
+        `${selectedPaper.title} • ${selectedAdmin.name} • ${selectedReporter.name} • ${formatPageLabel(activePage, totalPages)}`;
+      document.getElementById("topPaperSelect").value = selectedPaper.id;
+      document.getElementById("cfgTitle").value = selectedPaper.title;
+      document.getElementById("cfgLogoText").value = selectedPaper.logoText || "AT";
+      document.getElementById("cfgLayoutStyle").value = selectedPaper.layout || "broadsheet";
+    }
+
+    function renderHierarchy() {
+      const topPaperSel = document.getElementById("topPaperSelect");
+      topPaperSel.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+      topPaperSel.value = selectedPaper.id;
+
+      document.getElementById("papersList").innerHTML = papers.map(p => `
+        <div class="item-row ${p.id === selectedPaper.id ? "active" : ""}" onclick="pickPaper('${p.id}')">
+          <span>${p.title}</span>
+          <span style="font-size:11px; color:#475569;">${p.layout}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("adminsList").innerHTML = selectedPaper.admins.map(a => `
+        <div class="item-row ${a.id === selectedAdmin.id ? "active" : ""}" onclick="pickAdmin('${a.id}')">
+          <span>${a.name}</span>
+          <span style="font-size:11px; color:#8b0000;">${formatPageLabel(a.defaultPage, totalPages)}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("reportersList").innerHTML = selectedAdmin.reporters.map(r => `
+        <div class="item-row ${r.id === selectedReporter.id ? "active" : ""}" onclick="pickReporter('${r.id}')">
+          <span>${r.name}</span>
+          <span style="font-size:11px; color:#0f172a;">Auto: ${formatPageLabel(r.defaultPage, totalPages)}</span>
+        </div>
+      `).join("");
+
+      updateBadge();
+    }
+
+    window.pickPaper = function(id) {
+      const p = papers.find(x => x.id === id);
       if (!p) return;
       selectedPaper = p;
-      selectedAdmin = p.admins[0];
-      selectedReporter = selectedAdmin.reporters[0];
-      window.setActivePage(selectedReporter.defaultPage);
+      selectedAdmin = p.admins[0] || { id: "adm-def", name: "General Admin", defaultPage: 1, reporters: [] };
+      selectedReporter = selectedAdmin.reporters[0] || { id: "rep-def", name: "Desk Reporter", defaultPage: selectedAdmin.defaultPage || 1 };
+      activePage = Math.min(Number(selectedReporter.defaultPage || selectedAdmin.defaultPage || 1), totalPages);
+      rebuildPageControls();
       renderHierarchy();
+      renderPreview();
     };
 
-    window.selectAdmin = function(adminId) {
-      const a = selectedPaper.admins.find(x => x.id === adminId);
+    window.pickAdmin = function(id) {
+      const a = selectedPaper.admins.find(x => x.id === id);
       if (!a) return;
       selectedAdmin = a;
-      selectedReporter = a.reporters[0];
-      window.setActivePage(selectedReporter.defaultPage);
+      selectedReporter = a.reporters[0] || { id: "rep-def", name: `${a.name} Reporter`, defaultPage: a.defaultPage || 1 };
+      // Auto-assign page from Admin / Reporter
+      activePage = Math.min(Number(selectedReporter.defaultPage || a.defaultPage || 1), totalPages);
+      rebuildPageControls();
       renderHierarchy();
+      renderPreview();
     };
 
-    window.selectReporter = function(repId) {
-      const r = selectedAdmin.reporters.find(x => x.id === repId);
+    window.pickReporter = function(id) {
+      const r = selectedAdmin.reporters.find(x => x.id === id);
       if (!r) return;
       selectedReporter = r;
-      window.setActivePage(r.defaultPage);
+      // Auto-assign page from Reporter
+      activePage = Math.min(Number(r.defaultPage || 1), totalPages);
+      rebuildPageControls();
       renderHierarchy();
-      document.getElementById("editorSection").scrollIntoView({ behavior: "smooth" });
+      renderPreview();
+    };
+
+    document.getElementById("topPaperSelect").onchange = (e) => window.pickPaper(e.target.value);
+    document.getElementById("topPageSelect").onchange = (e) => window.selectPage(e.target.value);
+    document.getElementById("newsPageSelect").onchange = (e) => window.selectPage(e.target.value);
+
+    document.getElementById("addPaperBtn").onclick = () => {
+      const title = document.getElementById("newPaperName").value.trim();
+      if (!title) return;
+      const initials = title.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "NP";
+      const np = {
+        id: "p-" + Date.now(),
+        title,
+        logoText: initials,
+        layout: "broadsheet",
+        admins: [{ id: "a-" + Date.now(), name: "Chief Admin", defaultPage: 1, reporters: [{ id: "r-" + Date.now(), name: "Main Reporter", defaultPage: 1 }] }]
+      };
+      papers.push(np);
+      document.getElementById("newPaperName").value = "";
+      persistAll();
+      window.pickPaper(np.id);
     };
 
     document.getElementById("addAdminBtn").onclick = () => {
-      const name = (document.getElementById("newAdminName").value || "").trim();
+      const name = document.getElementById("newAdminName").value.trim();
+      const pg = Number(document.getElementById("newAdminPage").value || 1);
       if (!name) return;
-      const newAdm = {
-        id: "adm-" + Date.now(),
+      const na = {
+        id: "a-" + Date.now(),
         name,
-        reporters: [{ id: "rep-" + Date.now(), name: `${name} Reporter`, defaultPage: "1" }]
+        defaultPage: pg,
+        reporters: [{ id: "r-" + Date.now(), name: `${name} Reporter`, defaultPage: pg }]
       };
-      selectedPaper.admins.push(newAdm);
-      selectedAdmin = newAdm;
-      selectedReporter = newAdm.reporters[0];
+      selectedPaper.admins.push(na);
       document.getElementById("newAdminName").value = "";
-      saveDeskData();
-      renderHierarchy();
+      persistAll();
+      window.pickAdmin(na.id);
     };
 
     document.getElementById("addReporterBtn").onclick = () => {
-      const name = (document.getElementById("newReporterName").value || "").trim();
-      const pg = document.getElementById("newReporterPage").value || "1";
+      const name = document.getElementById("newReporterName").value.trim();
+      const pg = Number(document.getElementById("newReporterPage").value || 1);
       if (!name) return;
-      const newRep = { id: "rep-" + Date.now(), name, defaultPage: pg };
-      selectedAdmin.reporters.push(newRep);
-      selectedReporter = newRep;
-      window.setActivePage(pg);
+      const nr = { id: "r-" + Date.now(), name, defaultPage: pg };
+      selectedAdmin.reporters.push(nr);
       document.getElementById("newReporterName").value = "";
-      saveDeskData();
+      persistAll();
+      window.pickReporter(nr.id);
+    };
+
+    document.getElementById("saveLayoutBtn").onclick = () => {
+      selectedPaper.title = document.getElementById("cfgTitle").value.trim() || selectedPaper.title;
+      selectedPaper.logoText = document.getElementById("cfgLogoText").value.trim() || "NP";
+      selectedPaper.layout = document.getElementById("cfgLayoutStyle").value;
+      persistAll();
       renderHierarchy();
+      renderPreview();
+      showMsg("ok", `Saved layout (${selectedPaper.layout}) & logo for ${selectedPaper.title}.`);
     };
-
-    topPaperSelect.onchange = () => {
-      const found = deskData.find(p => p.name === topPaperSelect.value);
-      if (found) window.selectPaper(found.id);
-    };
-
-    topDateInput.onchange = () => { editDate.value = topDateInput.value; };
-    editDate.onchange = () => { topDateInput.value = editDate.value; };
-
-    topPageSelect.onchange = () => { window.setActivePage(topPageSelect.value); };
-    editPage.onchange = () => { window.setActivePage(editPage.value); };
-
-    document.getElementById("topBoldBtn").onclick = () => {
-      editHeadline.value = editHeadline.value.trim() ? `★ ${editHeadline.value.trim()}` : "";
-    };
-
-    function cleanNewsMatter() {
-      const place = (editPlace.value || "").trim();
-      const cleanedBody = (editBody.value || "")
-        .replace(/\.{2,}/g, ".")
-        .replace(/([.,!?])([^\s0-9"”’])/g, "$1 $2")
-        .replace(/\n{3,}/g, "\n\n")
-        .trim();
-      if (place && cleanedBody && !cleanedBody.startsWith(place)) {
-        editBody.value = `${place} ${cleanedBody}`;
-      } else {
-        editBody.value = cleanedBody;
-      }
-      showBanner("ok", "News matter cleaned.");
-    }
-
-    document.getElementById("cleanMatterBtn").onclick = cleanNewsMatter;
-    document.getElementById("topCleanBtn").onclick = cleanNewsMatter;
-
-    function showBanner(type, text) {
-      statusBanner.className = "status-banner " + type;
-      statusBanner.textContent = text;
-    }
-
-    function clearEditor() {
-      editPlace.value = "";
-      editHeadline.value = "";
-      editBody.value = "";
-      statusBanner.className = "status-banner";
-    }
-
-    document.getElementById("topClearBtn").onclick = clearEditor;
-    document.getElementById("resetFormBtn").onclick = clearEditor;
 
     async function publishStory() {
-      const rawTitle = editHeadline.value.trim();
-      const rawBody = editBody.value.trim();
-      const placePrefix = editPlace.value.trim();
-      const stVal = editStatus.value || "Published";
-      const pgNum = parseInt(editPage.value || "1", 10);
-      const roleTag = getPageRoleLabel(pgNum, totalPages);
+      const title = document.getElementById("newsHeadline").value.trim();
+      const body = document.getElementById("newsBody").value.trim();
+      const pg = Number(document.getElementById("newsPageSelect").value || activePage || 1);
+      const sec = getPageSection(pg, totalPages);
 
-      if (!rawTitle && !rawBody) {
-        showBanner("err", "Please enter headline or news matter.");
+      if (!title && !body) {
+        showMsg("err", "Enter headline or news matter.");
         return;
       }
 
-      const finalTitle = rawTitle || `${selectedPaper.name} — Page ${pgNum}`;
-      const bodyCore = placePrefix && rawBody && !rawBody.startsWith(placePrefix)
-        ? `${placePrefix} ${rawBody}`
-        : rawBody;
-
-      const metaTag = `[${selectedPaper.name} | ${selectedAdmin.name} | ${selectedReporter.name} | ${editDate.value} | Page ${pgNum} (${roleTag}) | Status: ${stVal}]`;
-      const finalBody = bodyCore ? `${bodyCore}\n${metaTag}` : metaTag;
-
-      if (!sb) {
-        showBanner("err", "Supabase client not initialized.");
-        return;
-      }
-
-      const { error } = await sb.from("articles").insert([{ title: finalTitle, body: finalBody }]);
-      if (error) {
-        showBanner("err", error.message);
-      } else {
-        showBanner("ok", `Published (${stVal}) on Page ${pgNum} (${roleTag}) under ${selectedReporter.name}`);
-        clearEditor();
-        loadStories();
-      }
-    }
-
-    document.getElementById("saveStoryBtn").onclick = publishStory;
-    document.getElementById("topPublishBtn").onclick = publishStory;
-    document.getElementById("refreshStoriesBtn").onclick = loadStories;
-    filterPageSelect.onchange = () => renderStoriesList();
-
-    window.loadStoryIntoEditor = function(id) {
-      const item = latestArticles.find(x => String(x.id) === String(id));
-      if (!item) return;
-      editHeadline.value = item.title || "";
-      editBody.value = (item.body || "").replace(/\n\[[^\]]+\]$/, "").trim();
-      document.getElementById("editorSection").scrollIntoView({ behavior: "smooth" });
-      showBanner("ok", `Loaded "${item.title}" into editor.`);
-    };
-
-    window.removeStory = async function(id) {
-      if (!sb) return;
-      const { error } = await sb.from("articles").delete().eq("id", id);
-      if (error) showBanner("err", error.message);
-      else {
-        showBanner("ok", "Deleted.");
-        loadStories();
-      }
-    };
-
-    function renderStoriesList() {
-      const pgFilter = filterPageSelect.value;
-      const rows = pgFilter === "all"
-        ? latestArticles
-        : latestArticles.filter(item => (item.body || "").includes(`Page ${pgFilter}`));
-
-      if (!rows.length) {
-        storiesContainer.innerHTML = `<div style="font-size:13px; color:#64748b;">No matching stories found.</div>`;
-        return;
-      }
-
-      storiesContainer.innerHTML = rows.map(item => `
-        <div class="story-card">
-          <div style="min-width:0; flex:1;">
-            <div style="font-weight:700; font-size:14px;">${item.title || ""} <span class="badge-status">#${item.id}</span></div>
-            <div class="story-meta">${(item.body || "").slice(0, 150)}</div>
-          </div>
-          <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button type="button" class="btn-light" onclick="loadStoryIntoEditor(${item.id})">Edit</button>
-            <button type="button" class="btn-light" onclick="removeStory(${item.id})">Delete</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function loadStories() {
-      if (!sb) {
-        storiesContainer.innerHTML = `<div style="font-size:13px; color:#64748b;">Supabase not connected.</div>`;
-        return;
-      }
-      const { data, error } = await sb
-        .from("articles")
-        .select("*")
-        .order("id", { ascending: false })
-        .limit(30);
-
-      if (error) {
-        storiesContainer.innerHTML = `<div style="font-size:13px; color:#991b1b;">${error.message}</div>`;
-        return;
-      }
-      latestArticles = data || [];
-      updateStats();
-      renderStoriesList();
-    }
-
-    function renderEditions() {
-      const box = document.getElementById("editionsList");
-      const list = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
-      if (!list.length) {
-        box.innerHTML = `<div style="font-size:12.5px; color:#64748b;">No edition snapshots saved yet.</div>`;
-        return;
-      }
-      box.innerHTML = list.map((ed, idx) => `
-        <div class="story-card">
-          <div>
-            <div style="font-weight:700; font-size:13px;">${ed.date} — ${ed.volume} | ${ed.issue} | ${ed.price}</div>
-            <div class="story-meta">Pages: ${ed.totalPages || totalPages} • Stories: ${ed.articlesCount} • Saved: ${ed.savedAt}</div>
-          </div>
-          <button type="button" class="btn-light" onclick="deleteEdition(${idx})">Remove</button>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("saveEditionBtn").onclick = () => {
-      const list = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
-      list.unshift({
-        date: editDate.value || todayStr,
-        totalPages,
-        volume: document.getElementById("edVolume").value.trim(),
-        issue: document.getElementById("edIssue").value.trim(),
-        price: document.getElementById("edPrice").value.trim(),
-        articlesCount: latestArticles.length,
-        savedAt: new Date().toLocaleTimeString()
-      });
-      localStorage.setItem("azad_saved_editions", JSON.stringify(list.slice(0, 20)));
-      renderEditions();
-      updateStats();
-      showBanner("ok", "Edition snapshot saved.");
-    };
-
-    window.deleteEdition = function(idx) {
-      const list = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
-      list.splice(idx, 1);
-      localStorage.setItem("azad_saved_editions", JSON.stringify(list));
-      renderEditions();
-      updateStats();
-    };
-
-    document.getElementById("exportJsonBtn").onclick = () => {
-      const payload = {
-        rni: "TGTEL/26/A9252",
-        totalPages,
-        lastTwoPages: {
-          sportsPage: totalPages - 1,
-          cinemaPage: totalPages
-        },
-        exportedAt: new Date().toISOString(),
-        deskData,
-        articles: latestArticles
+      const item = {
+        id: Date.now(),
+        paperId: selectedPaper.id,
+        paperTitle: selectedPaper.title,
+        adminName: selectedAdmin.name,
+        reporterName: selectedReporter.name,
+        page: pg,
+        section: sec,
+        date: document.getElementById("topDate").value,
+        title: title || `${selectedPaper.title} — ${formatPageLabel(pg, totalPages)}`,
+        body: body || ""
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `azad_telangana_backup_${editDate.value || todayStr}.json`;
-      a.click();
+
+      stories.unshift(item);
+      persistAll();
+
+      if (sb) {
+        await sb.from("articles").insert([{
+          title: item.title,
+          body: `${item.body}\n[${item.paperTitle} | ${item.adminName} | ${item.reporterName} | Page ${item.page} (${item.section})]`,
+          page_number: item.page,
+          total_pages: totalPages,
+          section: item.section,
+          status: "Published"
+        }]);
+      }
+
+      activePage = pg;
+      rebuildPageControls();
+      renderPreview();
+      document.getElementById("newsHeadline").value = "";
+      document.getElementById("newsBody").value = "";
+      showMsg("ok", `Auto-assigned to ${selectedPaper.title} → ${formatPageLabel(pg, totalPages)} under ${selectedAdmin.name}.`);
+    }
+
+    document.getElementById("publishNewsBtn").onclick = publishStory;
+    document.getElementById("topPublishBtn").onclick = publishStory;
+    document.getElementById("clearNewsBtn").onclick = () => {
+      document.getElementById("newsHeadline").value = "";
+      document.getElementById("newsBody").value = "";
     };
 
-    rebuildPageSelectors(1);
-    refreshAdminChip();
+    function renderPreview() {
+      const sec = getPageSection(activePage, totalPages);
+      document.getElementById("previewLogo").textContent = selectedPaper.logoText || "NP";
+      document.getElementById("previewPaperTitle").textContent = selectedPaper.title;
+      document.getElementById("previewMeta").textContent = `${formatPageLabel(activePage, totalPages)} • Layout: ${selectedPaper.layout}`;
+      document.getElementById("activePageRoleLabel").textContent = `Page ${activePage} • ${sec}`;
+
+      const slotsEl = document.getElementById("previewSlots");
+      slotsEl.className = `layout-grid layout-${selectedPaper.layout || "broadsheet"}`;
+
+      const pageStories = stories.filter(s => s.paperId === selectedPaper.id && Number(s.page) === Number(activePage));
+      if (!pageStories.length) {
+        slotsEl.innerHTML = `
+          <div class="news-slot">
+            <div class="news-slot-title">Lead Slot — ${formatPageLabel(activePage, totalPages)}</div>
+            <div class="news-slot-meta">Admin: ${selectedAdmin.name} • Reporter: ${selectedReporter.name}</div>
+            <div class="news-slot-body">No news assigned to this page yet. Publish news to auto-populate this layout.</div>
+          </div>
+        `;
+        return;
+      }
+
+      slotsEl.innerHTML = pageStories.map(s => `
+        <div class="news-slot">
+          <div class="news-slot-title">${s.title}</div>
+          <div class="news-slot-meta">${s.adminName} → ${s.reporterName} • ${s.date}</div>
+          <div class="news-slot-body">${s.body}</div>
+        </div>
+      `).join("");
+    }
+
+    rebuildPageControls();
     renderHierarchy();
-    renderEditions();
-    loadStories();
+    renderPreview();
   </script>
 </body>
 </html>
