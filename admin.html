@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Super Admin Desk — Newspaper & Layout Control</title>
+  <title>Super Admin PC Dashboard — Newspaper Control</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --primary: #8b0000;
       --accent: #d4af37;
-      --sidebar-bg: #0f172a;
-      --sidebar-hover: #1e293b;
-      --bg: #eef2f5;
+      --sb-bg: #0b1120;
+      --sb-hover: #172036;
+      --sb-border: #1e293b;
+      --bg: #e9eef5;
       --card: #ffffff;
       --ink: #0f172a;
       --muted: #475569;
@@ -28,58 +29,105 @@
       min-height: 100vh;
     }
 
-    .sidebar {
-      width: 250px;
-      min-width: 250px;
-      background: var(--sidebar-bg);
+    /* Fixed Left Sidebar for PC */
+    .left-sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--sb-bg);
       color: #f8fafc;
+      border-right: 1px solid var(--sb-border);
       display: flex;
       flex-direction: column;
-      border-right: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
     }
 
-    .brand {
+    .sb-header {
       padding: 16px;
-      border-bottom: 1px solid #1e293b;
-      background: #090d16;
+      border-bottom: 1px solid var(--sb-border);
+      background: #060913;
     }
 
-    .brand-title { font-size: 16px; font-weight: 800; color: #fca5a5; }
-    .brand-sub { font-size: 11px; color: #94a3b8; letter-spacing: 1px; margin-top: 2px; }
+    .sb-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fca5a5;
+    }
 
-    .nav-btn {
+    .sb-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+
+    .sb-section-label {
+      padding: 12px 16px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+    }
+
+    .sb-link {
       width: 100%;
       background: transparent;
       color: #e2e8f0;
       border: none;
-      padding: 11px 16px;
+      padding: 10px 16px;
       text-align: left;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .nav-btn:hover { background: var(--sidebar-hover); }
-    .nav-btn.active { background: var(--primary); color: #fff; }
+    .sb-link:hover {
+      background: var(--sb-hover);
+      color: #ffffff;
+    }
 
-    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .sb-link.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
 
-    .topbar {
-      background: #fff;
+    .sb-footer {
+      margin-top: auto;
+      padding: 12px 16px;
+      border-top: 1px solid var(--sb-border);
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    /* Right PC Workspace */
+    .pc-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .pc-topbar {
+      background: #ffffff;
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 20;
     }
 
-    .pill {
+    .active-tag {
       background: #fef2f2;
       color: var(--primary);
       border: 1px solid #fecaca;
@@ -89,24 +137,31 @@
       font-weight: 700;
     }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
 
     select, input[type="text"], input[type="date"], textarea {
+      width: 100%;
       padding: 7px 10px;
       border: 1px solid var(--border);
       border-radius: 5px;
       font-size: 13px;
       font-family: inherit;
-      background: #fff;
-      width: 100%;
+      background: #ffffff;
+      color: var(--ink);
     }
 
-    .controls select, .controls input[type="date"], .controls button {
+    .top-actions select,
+    .top-actions input[type="date"],
+    .top-actions button {
       width: auto;
       padding: 6px 10px;
       font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
     }
 
     button {
@@ -120,12 +175,35 @@
       cursor: pointer;
     }
 
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+    button:hover { filter: brightness(0.97); }
+    .btn-red { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn-dark { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
-    .container { padding: 16px; max-width: 1280px; width: 100%; margin: 0 auto; }
+    .pc-content {
+      padding: 18px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
 
-    .card {
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 20px; font-weight: 900; margin-top: 4px; }
+
+    .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -133,7 +211,7 @@
       margin-bottom: 16px;
     }
 
-    .card-head {
+    .panel-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -146,23 +224,29 @@
 
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 900px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; min-height: auto; }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .grid-3, .grid-2 { grid-template-columns: 1fr; }
     }
 
-    .box {
-      border: 1px solid #e2e8f0;
+    .col-card {
       background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 6px;
       padding: 10px;
     }
 
-    .box h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .col-card h4 {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
 
-    .item-row {
-      background: #fff;
+    .list-entry {
+      background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 5px;
       padding: 8px 10px;
@@ -174,25 +258,28 @@
       font-size: 13px;
     }
 
-    .item-row.active { border-color: var(--primary); background: #fef2f2; font-weight: 700; }
+    .list-entry.selected {
+      border-color: var(--primary);
+      background: #fef2f2;
+      font-weight: 700;
+    }
 
-    .add-row { display: flex; gap: 6px; margin-top: 8px; }
+    .add-inline { display: flex; gap: 6px; margin-top: 8px; }
 
-    .pages-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .pg-btn { padding: 6px 10px; font-size: 12px; border-radius: 5px; }
-    .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .pg-btn.special { background: #fefce8; border-color: #b45309; color: #78350f; }
-    .pg-btn.special.active { background: #b45309; color: #fff; }
+    .pages-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .page-tab { padding: 6px 10px; font-size: 12px; border-radius: 5px; }
+    .page-tab.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .page-tab.last-two { background: #fefce8; border-color: #b45309; color: #78350f; }
+    .page-tab.last-two.active { background: #b45309; color: #ffffff; }
 
-    /* Newspaper Layout Preview */
-    .paper-preview {
+    .paper-sheet {
       border: 2px solid #0f172a;
       background: #fffdf7;
       padding: 14px;
       border-radius: 4px;
     }
 
-    .masthead {
+    .paper-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -201,9 +288,9 @@
       margin-bottom: 10px;
     }
 
-    .masthead-logo {
-      width: 46px;
-      height: 46px;
+    .logo-mark {
+      width: 44px;
+      height: 44px;
       border-radius: 6px;
       background: var(--primary);
       color: var(--accent);
@@ -211,174 +298,231 @@
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       flex-shrink: 0;
     }
 
-    .masthead-title { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; }
-    .masthead-meta { font-size: 11px; color: var(--muted); text-align: right; }
+    .paper-heading { font-size: 21px; font-weight: 900; }
 
-    .layout-grid { display: grid; gap: 10px; }
-    .layout-broadsheet { grid-template-columns: repeat(3, 1fr); }
-    .layout-tabloid { grid-template-columns: repeat(2, 1fr); }
-    .layout-magazine { grid-template-columns: 1.4fr 1fr; }
-    @media (max-width: 768px) { .layout-grid { grid-template-columns: 1fr; } }
+    .slots-grid { display: grid; gap: 10px; }
+    .slots-broadsheet { grid-template-columns: repeat(3, 1fr); }
+    .slots-tabloid { grid-template-columns: repeat(2, 1fr); }
+    .slots-magazine { grid-template-columns: 1.4fr 1fr; }
 
-    .news-slot {
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      padding: 10px;
-      border-radius: 4px;
+    @media (max-width: 768px) {
+      .slots-grid { grid-template-columns: 1fr; }
     }
 
-    .news-slot-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
-    .news-slot-meta { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-    .news-slot-body { font-size: 12.5px; line-height: 1.45; }
+    .slot-box {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 10px;
+    }
 
-    .msg { margin-top: 8px; padding: 8px 10px; border-radius: 5px; font-size: 12.5px; display: none; }
-    .msg.ok { display: block; background: #dcfce7; color: #166534; }
-    .msg.err { display: block; background: #fee2e2; color: #991b1b; }
+    .slot-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .slot-sub { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .slot-text { font-size: 12.5px; line-height: 1.45; }
+
+    .alert-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      display: none;
+    }
+
+    .alert-box.ok { display: block; background: #dcfce7; color: #166534; }
+    .alert-box.err { display: block; background: #fee2e2; color: #991b1b; }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-title">SUPER ADMIN DESK</div>
-      <div class="brand-sub">NEWSPAPER &amp; LAYOUT CONTROL</div>
+  <!-- LEFT SIDEBAR -->
+  <aside class="left-sidebar">
+    <div class="sb-header">
+      <div class="sb-title">SUPER ADMIN DESK</div>
+      <div class="sb-sub">PC EDITION &amp; LAYOUT CONTROL</div>
     </div>
-    <button type="button" class="nav-btn active" onclick="jumpTo('hierarchyCard')">Newspapers / Admins / Reporters</button>
-    <button type="button" class="nav-btn" onclick="jumpTo('layoutCard')">Title Layout &amp; Logo</button>
-    <button type="button" class="nav-btn" onclick="jumpTo('composeCard')">News Desk &amp; Auto Page</button>
-    <button type="button" class="nav-btn" onclick="jumpTo('previewCard')">Live Page Layout Preview</button>
+
+    <div class="sb-section-label">Navigation</div>
+    <button type="button" class="sb-link active" data-target="sec-hierarchy" onclick="goSection('sec-hierarchy', this)">
+      <span>Newspapers &amp; Desk</span>
+      <span>›</span>
+    </button>
+    <button type="button" class="sb-link" data-target="sec-layout" onclick="goSection('sec-layout', this)">
+      <span>Title, Logo &amp; Layout</span>
+      <span>›</span>
+    </button>
+    <button type="button" class="sb-link" data-target="sec-compose" onclick="goSection('sec-compose', this)">
+      <span>News Entry &amp; Auto Page</span>
+      <span>›</span>
+    </button>
+    <button type="button" class="sb-link" data-target="sec-preview" onclick="goSection('sec-preview', this)">
+      <span>Page Layout Preview</span>
+      <span>›</span>
+    </button>
+
+    <div class="sb-section-label">Page Structure</div>
+    <button type="button" class="sb-link" onclick="addPage()">
+      <span>+ Add Edition Page</span>
+      <span>+</span>
+    </button>
+    <button type="button" class="sb-link" onclick="removePage()">
+      <span>- Remove Extra Page</span>
+      <span>-</span>
+    </button>
+
+    <div class="sb-footer">
+      Default: 8 Pages<br />
+      Last 2 Pages: Sports &amp; Cinema
+    </div>
   </aside>
 
-  <div class="main">
-    <header class="topbar">
-      <div class="pill" id="contextBadge">AZAD TELANGANA • State Admin • Siddipet Reporter • Page 1 (Main)</div>
-      <div class="controls">
-        <select id="topPaperSelect"></select>
-        <input type="date" id="topDate" />
-        <select id="topPageSelect"></select>
-        <button type="button" class="btn-dark" id="addPageBtn">+ Add Page</button>
-        <button type="button" id="removePageBtn">- Page</button>
-        <button type="button" class="btn-primary" id="topPublishBtn">Publish &amp; Auto-Assign</button>
+  <!-- RIGHT WORKSPACE -->
+  <div class="pc-workspace">
+    <header class="pc-topbar">
+      <div class="active-tag" id="topContextTag">AZAD TELANGANA • State Desk Admin • Siddipet Reporter • Page 1 (Main)</div>
+      <div class="top-actions">
+        <select id="paperDropdown"></select>
+        <input type="date" id="editionDate" />
+        <select id="pageDropdown"></select>
+        <button type="button" class="btn-dark" onclick="addPage()">+ Add Page</button>
+        <button type="button" onclick="removePage()">- Page</button>
+        <button type="button" class="btn-red" id="topPublishBtn">Publish</button>
       </div>
     </header>
 
-    <main class="container">
-      <!-- 1. Newspapers -> Admins -> Reporters -->
-      <section class="card" id="hierarchyCard">
-        <div class="card-head">
-          <span>Newspapers → Admins → Reporters Hierarchy</span>
-          <span id="pageRuleInfo" style="font-size:12px; color:#475569;">Total Pages: 8 (Last 2: Sports &amp; Cinema)</span>
+    <main class="pc-content">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Pages</div>
+          <div class="kpi-value" id="kpiPages">8</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Last 2 Pages</div>
+          <div class="kpi-value" id="kpiLastTwo" style="font-size:15px;">P7 Sports · P8 Cinema</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Published Stories</div>
+          <div class="kpi-value" id="kpiStories">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Selected Layout</div>
+          <div class="kpi-value" id="kpiLayout" style="font-size:15px; text-transform:capitalize;">broadsheet</div>
+        </div>
+      </div>
+
+      <!-- Newspapers -> Admins -> Reporters -->
+      <section class="panel" id="sec-hierarchy">
+        <div class="panel-head">
+          <span>Newspapers → Admins → Reporters</span>
+          <span id="ruleSummary" style="font-size:12px; color:#475569;">8 Pages Active • Last 2 Always Sports &amp; Cinema</span>
         </div>
         <div class="grid-3">
-          <div class="box">
-            <h4>Newspapers</h4>
-            <div id="papersList"></div>
-            <div class="add-row">
-              <input type="text" id="newPaperName" placeholder="New Newspaper Title..." />
-              <button type="button" class="btn-dark" id="addPaperBtn">Add</button>
+          <div class="col-card">
+            <h4>1. Newspapers</h4>
+            <div id="papersContainer"></div>
+            <div class="add-inline">
+              <input type="text" id="inputNewPaper" placeholder="Newspaper title..." />
+              <button type="button" class="btn-dark" id="btnAddPaper">Add</button>
             </div>
           </div>
 
-          <div class="box">
-            <h4>Admins (Under Selected Newspaper)</h4>
-            <div id="adminsList"></div>
-            <div class="add-row">
-              <input type="text" id="newAdminName" placeholder="New Admin..." />
-              <select id="newAdminPage" style="width:90px;"></select>
-              <button type="button" class="btn-dark" id="addAdminBtn">Add</button>
+          <div class="col-card">
+            <h4>2. Admins (Under Newspaper)</h4>
+            <div id="adminsContainer"></div>
+            <div class="add-inline">
+              <input type="text" id="inputNewAdmin" placeholder="Admin name..." />
+              <select id="selectAdminPage" style="width:92px;"></select>
+              <button type="button" class="btn-dark" id="btnAddAdmin">Add</button>
             </div>
           </div>
 
-          <div class="box">
-            <h4>Reporters (Under Selected Admin)</h4>
-            <div id="reportersList"></div>
-            <div class="add-row">
-              <input type="text" id="newReporterName" placeholder="New Reporter..." />
-              <select id="newReporterPage" style="width:90px;"></select>
-              <button type="button" class="btn-primary" id="addReporterBtn">Add</button>
+          <div class="col-card">
+            <h4>3. Reporters (Under Admin)</h4>
+            <div id="reportersContainer"></div>
+            <div class="add-inline">
+              <input type="text" id="inputNewReporter" placeholder="Reporter name..." />
+              <select id="selectReporterPage" style="width:92px;"></select>
+              <button type="button" class="btn-red" id="btnAddReporter">Add</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 2. Newspaper Title Layout & Logo Config -->
-      <section class="card" id="layoutCard">
-        <div class="card-head">
-          <span>Newspaper Title Layout &amp; Logo Settings</span>
+      <!-- Title Layout & Logo -->
+      <section class="panel" id="sec-layout">
+        <div class="panel-head">
+          <span>Newspaper Title Layout &amp; Logo</span>
         </div>
         <div class="grid-3">
           <div>
-            <label style="font-size:12px; font-weight:700; color:#475569;">Newspaper Title</label>
-            <input type="text" id="cfgTitle" />
+            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Newspaper Title</label>
+            <input type="text" id="editPaperTitle" />
           </div>
           <div>
-            <label style="font-size:12px; font-weight:700; color:#475569;">Logo Text / Badge</label>
-            <input type="text" id="cfgLogoText" />
+            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Logo Badge Text</label>
+            <input type="text" id="editLogoBadge" />
           </div>
           <div>
-            <label style="font-size:12px; font-weight:700; color:#475569;">Layout Template by Title</label>
-            <select id="cfgLayoutStyle">
-              <option value="broadsheet">Broadsheet (3-Column Classic)</option>
-              <option value="tabloid">Tabloid (2-Column Crisp)</option>
-              <option value="magazine">Feature / Magazine (Lead + Side)</option>
+            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Layout Style</label>
+            <select id="editLayoutStyle">
+              <option value="broadsheet">Broadsheet (3-Column)</option>
+              <option value="tabloid">Tabloid (2-Column)</option>
+              <option value="magazine">Magazine (Lead + Side)</option>
             </select>
           </div>
         </div>
-        <div style="margin-top:10px; display:flex; gap:8px;">
-          <button type="button" class="btn-dark" id="saveLayoutBtn">Save Title Layout &amp; Logo</button>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn-dark" id="btnSaveLayout">Save Title &amp; Layout</button>
         </div>
       </section>
 
-      <!-- 3. News Entry & Auto Page Assignment -->
-      <section class="card" id="composeCard">
-        <div class="card-head">
-          <span>News Submission (Auto-Assigns to Newspaper &amp; Page)</span>
+      <!-- News Entry & Auto Page Assignment -->
+      <section class="panel" id="sec-compose">
+        <div class="panel-head">
+          <span>News Entry &amp; Auto Page Assignment</span>
         </div>
         <div class="grid-2" style="margin-bottom:10px;">
           <div>
-            <label style="font-size:12px; font-weight:700; color:#475569;">Headline</label>
-            <input type="text" id="newsHeadline" placeholder="Enter news headline..." />
+            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Headline</label>
+            <input type="text" id="newsTitleInput" placeholder="Enter headline..." />
           </div>
           <div>
-            <label style="font-size:12px; font-weight:700; color:#475569;">Target Page (Auto-set from Admin/Reporter)</label>
-            <select id="newsPageSelect"></select>
+            <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Assigned Page</label>
+            <select id="newsPageDropdown"></select>
           </div>
         </div>
         <div style="margin-bottom:10px;">
-          <label style="font-size:12px; font-weight:700; color:#475569;">News Matter</label>
-          <textarea id="newsBody" rows="4" placeholder="Enter news story..."></textarea>
+          <label style="display:block; font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">News Matter</label>
+          <textarea id="newsBodyInput" rows="4" placeholder="Enter news matter..."></textarea>
         </div>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="btn-primary" id="publishNewsBtn">Publish News</button>
-          <button type="button" id="clearNewsBtn">Clear</button>
+          <button type="button" class="btn-red" id="btnPublishStory">Publish Story</button>
+          <button type="button" id="btnClearStory">Clear</button>
         </div>
-        <div class="msg" id="statusMsg"></div>
+        <div class="alert-box" id="statusAlert"></div>
       </section>
 
-      <!-- 4. Pages Strip & Live Page Layout Preview -->
-      <section class="card" id="previewCard">
-        <div class="card-head">
-          <span>Pages &amp; Live Newspaper Layout Preview</span>
-          <span id="activePageRoleLabel" style="font-size:12px; color:#8b0000;">Page 1 • Main</span>
+      <!-- Live Page Layout Preview -->
+      <section class="panel" id="sec-preview">
+        <div class="panel-head">
+          <span>Pages &amp; Layout Preview</span>
+          <span id="previewPageTag" style="font-size:12px; color:#8b0000;">Page 1 • Main</span>
         </div>
-
-        <div class="pages-bar" id="pagesBar"></div>
-
-        <div class="paper-preview" id="paperPreviewBox">
-          <div class="masthead">
+        <div class="pages-row" id="pagesTabsRow"></div>
+        <div class="paper-sheet">
+          <div class="paper-top">
             <div style="display:flex; align-items:center; gap:10px;">
-              <div class="masthead-logo" id="previewLogo">AT</div>
+              <div class="logo-mark" id="sheetLogo">AT</div>
               <div>
-                <div class="masthead-title" id="previewPaperTitle">AZAD TELANGANA</div>
-                <div style="font-size:11px; color:#475569;" id="previewSubline">RNI: TGTEL/26/A9252</div>
+                <div class="paper-heading" id="sheetTitle">AZAD TELANGANA</div>
+                <div style="font-size:11px; color:#475569;">RNI: TGTEL/26/A9252</div>
               </div>
             </div>
-            <div class="masthead-meta" id="previewMeta">Page 1 • Main</div>
+            <div style="font-size:11.5px; font-weight:700; color:#475569;" id="sheetMeta">Page 1 • Main</div>
           </div>
-          <div class="layout-grid layout-broadsheet" id="previewSlots"></div>
+          <div class="slots-grid slots-broadsheet" id="sheetSlots"></div>
         </div>
       </section>
     </main>
@@ -390,19 +534,19 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     const MIN_PAGES = 8;
-    let totalPages = Math.max(MIN_PAGES, parseInt(localStorage.getItem("sa_total_pages") || "8", 10) || 8);
-    let activePage = 1;
+    let totalPages = Math.max(MIN_PAGES, parseInt(localStorage.getItem("pc_total_pages") || "8", 10) || 8);
+    let currentPage = 1;
 
-    let papers = JSON.parse(localStorage.getItem("sa_papers") || "null") || [
+    let papers = JSON.parse(localStorage.getItem("pc_papers") || "null") || [
       {
         id: "azad",
         title: "AZAD TELANGANA",
-        logoText: "AT",
+        logo: "AT",
         layout: "broadsheet",
         admins: [
           {
             id: "adm-1",
-            name: "State Admin",
+            name: "State Desk Admin",
             defaultPage: 1,
             reporters: [
               { id: "rep-1", name: "Siddipet Reporter", defaultPage: 1 },
@@ -423,31 +567,31 @@
       {
         id: "tot",
         title: "THE TIMES OF TELANGANA",
-        logoText: "TT",
+        logo: "TT",
         layout: "tabloid",
         admins: [
           {
             id: "adm-3",
-            name: "Metro Admin",
+            name: "Metro Desk Admin",
             defaultPage: 1,
             reporters: [
               { id: "rep-5", name: "City Reporter", defaultPage: 1 },
-              { id: "rep-6", name: "Sports & Cinema Desk", defaultPage: 7 }
+              { id: "rep-6", name: "Sports Reporter", defaultPage: 7 }
             ]
           }
         ]
       }
     ];
 
-    let stories = JSON.parse(localStorage.getItem("sa_stories") || "[]");
-    let selectedPaper = papers[0];
-    let selectedAdmin = selectedPaper.admins[0];
-    let selectedReporter = selectedAdmin.reporters[0];
+    let stories = JSON.parse(localStorage.getItem("pc_stories") || "[]");
+    let activePaper = papers[0];
+    let activeAdmin = activePaper.admins[0];
+    let activeReporter = activeAdmin.reporters[0];
 
-    document.getElementById("topDate").value = new Date().toISOString().split("T")[0];
+    document.getElementById("editionDate").value = new Date().toISOString().split("T")[0];
 
-    // Last 2 pages are ALWAYS Sports and Cinema
-    function getPageSection(pg, count = totalPages) {
+    // Last 2 pages are always Sports (totalPages - 1) and Cinema (totalPages)
+    function getSectionName(pg, count = totalPages) {
       const n = Number(pg);
       if (n === 1) return "Main";
       if (n === count) return "Cinema";
@@ -455,302 +599,308 @@
       return "General";
     }
 
-    function formatPageLabel(pg, count = totalPages) {
-      const sec = getPageSection(pg, count);
+    function formatPageTitle(pg, count = totalPages) {
+      const sec = getSectionName(pg, count);
       return sec === "General" ? `Page ${pg}` : `Page ${pg} (${sec})`;
     }
 
-    function persistAll() {
-      localStorage.setItem("sa_total_pages", String(totalPages));
-      localStorage.setItem("sa_papers", JSON.stringify(papers));
-      localStorage.setItem("sa_stories", JSON.stringify(stories));
+    function saveState() {
+      localStorage.setItem("pc_total_pages", String(totalPages));
+      localStorage.setItem("pc_papers", JSON.stringify(papers));
+      localStorage.setItem("pc_stories", JSON.stringify(stories));
     }
 
-    function jumpTo(id) {
+    function showAlert(type, text) {
+      const box = document.getElementById("statusAlert");
+      box.className = "alert-box " + type;
+      box.textContent = text;
+    }
+
+    window.goSection = function(id, btn) {
+      document.querySelectorAll(".sb-link").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
       document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    }
+    };
 
-    function showMsg(type, text) {
-      const el = document.getElementById("statusMsg");
-      el.className = "msg " + type;
-      el.textContent = text;
-    }
-
-    function rebuildPageControls() {
-      activePage = Math.min(Math.max(1, activePage), totalPages);
-      const opts = Array.from({ length: totalPages }, (_, i) => {
-        const p = i + 1;
-        return `<option value="${p}">${formatPageLabel(p, totalPages)}</option>`;
+    function refreshPageSelectors() {
+      currentPage = Math.min(Math.max(1, currentPage), totalPages);
+      const optionsHtml = Array.from({ length: totalPages }, (_, idx) => {
+        const p = idx + 1;
+        return `<option value="${p}">${formatPageTitle(p, totalPages)}</option>`;
       }).join("");
 
-      ["topPageSelect", "newsPageSelect", "newAdminPage", "newReporterPage"].forEach(id => {
-        const sel = document.getElementById(id);
-        if (sel) sel.innerHTML = opts;
+      ["pageDropdown", "newsPageDropdown", "selectAdminPage", "selectReporterPage"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = optionsHtml;
       });
 
-      document.getElementById("topPageSelect").value = String(activePage);
-      document.getElementById("newsPageSelect").value = String(activePage);
-      document.getElementById("pageRuleInfo").textContent =
-        `Total Pages: ${totalPages} (Last 2: Page ${totalPages - 1} Sports & Page ${totalPages} Cinema)`;
+      document.getElementById("pageDropdown").value = String(currentPage);
+      document.getElementById("newsPageDropdown").value = String(currentPage);
 
-      document.getElementById("pagesBar").innerHTML = Array.from({ length: totalPages }, (_, i) => {
-        const p = i + 1;
-        const sec = getPageSection(p, totalPages);
+      document.getElementById("kpiPages").textContent = String(totalPages);
+      document.getElementById("kpiLastTwo").textContent = `P${totalPages - 1} Sports · P${totalPages} Cinema`;
+      document.getElementById("ruleSummary").textContent =
+        `${totalPages} Pages Active • Last 2 Always Sports & Cinema`;
+
+      document.getElementById("pagesTabsRow").innerHTML = Array.from({ length: totalPages }, (_, idx) => {
+        const p = idx + 1;
+        const sec = getSectionName(p, totalPages);
         const isLastTwo = p === totalPages || p === totalPages - 1;
-        return `<button type="button" class="pg-btn ${isLastTwo ? "special" : ""} ${p === activePage ? "active" : ""}" onclick="selectPage(${p})">P${p}${sec !== "General" ? " · " + sec : ""}</button>`;
+        return `<button type="button" class="page-tab ${isLastTwo ? "last-two" : ""} ${p === currentPage ? "active" : ""}" onclick="choosePage(${p})">P${p}${sec !== "General" ? " · " + sec : ""}</button>`;
       }).join("");
     }
 
-    window.selectPage = function(pg) {
-      activePage = Math.min(Math.max(1, Number(pg) || 1), totalPages);
-      rebuildPageControls();
-      renderPreview();
-      updateBadge();
+    window.choosePage = function(pg) {
+      currentPage = Math.min(Math.max(1, Number(pg) || 1), totalPages);
+      refreshPageSelectors();
+      updateTopAndForm();
+      renderSheetPreview();
     };
 
-    document.getElementById("addPageBtn").onclick = () => {
+    window.addPage = function() {
       totalPages += 1;
-      activePage = totalPages - 1; // focus new Sports page
-      persistAll();
-      rebuildPageControls();
+      currentPage = totalPages - 1;
+      saveState();
+      refreshPageSelectors();
       renderHierarchy();
-      renderPreview();
-      updateBadge();
-      showMsg("ok", `Added page. Total pages: ${totalPages}. Last 2 pages are Page ${totalPages - 1} (Sports) & Page ${totalPages} (Cinema).`);
+      updateTopAndForm();
+      renderSheetPreview();
+      showAlert("ok", `Added page. Total pages: ${totalPages}. Last 2 pages are Page ${totalPages - 1} (Sports) & Page ${totalPages} (Cinema).`);
     };
 
-    document.getElementById("removePageBtn").onclick = () => {
+    window.removePage = function() {
       if (totalPages <= MIN_PAGES) {
-        showMsg("err", `Minimum ${MIN_PAGES} pages required.`);
+        showAlert("err", `Minimum ${MIN_PAGES} pages required.`);
         return;
       }
       totalPages -= 1;
-      persistAll();
-      rebuildPageControls();
+      saveState();
+      refreshPageSelectors();
       renderHierarchy();
-      renderPreview();
-      updateBadge();
-      showMsg("ok", `Removed page. Total pages: ${totalPages}.`);
+      updateTopAndForm();
+      renderSheetPreview();
+      showAlert("ok", `Removed extra page. Total pages: ${totalPages}.`);
     };
 
-    function updateBadge() {
-      document.getElementById("contextBadge").textContent =
-        `${selectedPaper.title} • ${selectedAdmin.name} • ${selectedReporter.name} • ${formatPageLabel(activePage, totalPages)}`;
-      document.getElementById("topPaperSelect").value = selectedPaper.id;
-      document.getElementById("cfgTitle").value = selectedPaper.title;
-      document.getElementById("cfgLogoText").value = selectedPaper.logoText || "AT";
-      document.getElementById("cfgLayoutStyle").value = selectedPaper.layout || "broadsheet";
+    function updateTopAndForm() {
+      document.getElementById("topContextTag").textContent =
+        `${activePaper.title} • ${activeAdmin.name} • ${activeReporter.name} • ${formatPageTitle(currentPage, totalPages)}`;
+      document.getElementById("paperDropdown").value = activePaper.id;
+      document.getElementById("editPaperTitle").value = activePaper.title;
+      document.getElementById("editLogoBadge").value = activePaper.logo || "NP";
+      document.getElementById("editLayoutStyle").value = activePaper.layout || "broadsheet";
+      document.getElementById("kpiStories").textContent = String(stories.length);
+      document.getElementById("kpiLayout").textContent = activePaper.layout || "broadsheet";
     }
 
     function renderHierarchy() {
-      const topPaperSel = document.getElementById("topPaperSelect");
-      topPaperSel.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
-      topPaperSel.value = selectedPaper.id;
+      const pDrop = document.getElementById("paperDropdown");
+      pDrop.innerHTML = papers.map(p => `<option value="${p.id}">${p.title}</option>`).join("");
+      pDrop.value = activePaper.id;
 
-      document.getElementById("papersList").innerHTML = papers.map(p => `
-        <div class="item-row ${p.id === selectedPaper.id ? "active" : ""}" onclick="pickPaper('${p.id}')">
+      document.getElementById("papersContainer").innerHTML = papers.map(p => `
+        <div class="list-entry ${p.id === activePaper.id ? "selected" : ""}" onclick="selectPaper('${p.id}')">
           <span>${p.title}</span>
           <span style="font-size:11px; color:#475569;">${p.layout}</span>
         </div>
       `).join("");
 
-      document.getElementById("adminsList").innerHTML = selectedPaper.admins.map(a => `
-        <div class="item-row ${a.id === selectedAdmin.id ? "active" : ""}" onclick="pickAdmin('${a.id}')">
+      document.getElementById("adminsContainer").innerHTML = activePaper.admins.map(a => `
+        <div class="list-entry ${a.id === activeAdmin.id ? "selected" : ""}" onclick="selectAdmin('${a.id}')">
           <span>${a.name}</span>
-          <span style="font-size:11px; color:#8b0000;">${formatPageLabel(a.defaultPage, totalPages)}</span>
+          <span style="font-size:11px; color:#8b0000;">${formatPageTitle(a.defaultPage, totalPages)}</span>
         </div>
       `).join("");
 
-      document.getElementById("reportersList").innerHTML = selectedAdmin.reporters.map(r => `
-        <div class="item-row ${r.id === selectedReporter.id ? "active" : ""}" onclick="pickReporter('${r.id}')">
+      document.getElementById("reportersContainer").innerHTML = activeAdmin.reporters.map(r => `
+        <div class="list-entry ${r.id === activeReporter.id ? "selected" : ""}" onclick="selectReporter('${r.id}')">
           <span>${r.name}</span>
-          <span style="font-size:11px; color:#0f172a;">Auto: ${formatPageLabel(r.defaultPage, totalPages)}</span>
+          <span style="font-size:11px; color:#0f172a;">Auto: ${formatPageTitle(r.defaultPage, totalPages)}</span>
         </div>
       `).join("");
 
-      updateBadge();
+      updateTopAndForm();
     }
 
-    window.pickPaper = function(id) {
+    window.selectPaper = function(id) {
       const p = papers.find(x => x.id === id);
       if (!p) return;
-      selectedPaper = p;
-      selectedAdmin = p.admins[0] || { id: "adm-def", name: "General Admin", defaultPage: 1, reporters: [] };
-      selectedReporter = selectedAdmin.reporters[0] || { id: "rep-def", name: "Desk Reporter", defaultPage: selectedAdmin.defaultPage || 1 };
-      activePage = Math.min(Number(selectedReporter.defaultPage || selectedAdmin.defaultPage || 1), totalPages);
-      rebuildPageControls();
+      activePaper = p;
+      activeAdmin = p.admins[0] || { id: "a-def", name: "Admin", defaultPage: 1, reporters: [] };
+      activeReporter = activeAdmin.reporters[0] || { id: "r-def", name: "Reporter", defaultPage: activeAdmin.defaultPage || 1 };
+      currentPage = Math.min(Number(activeReporter.defaultPage || activeAdmin.defaultPage || 1), totalPages);
+      refreshPageSelectors();
       renderHierarchy();
-      renderPreview();
+      renderSheetPreview();
     };
 
-    window.pickAdmin = function(id) {
-      const a = selectedPaper.admins.find(x => x.id === id);
+    window.selectAdmin = function(id) {
+      const a = activePaper.admins.find(x => x.id === id);
       if (!a) return;
-      selectedAdmin = a;
-      selectedReporter = a.reporters[0] || { id: "rep-def", name: `${a.name} Reporter`, defaultPage: a.defaultPage || 1 };
-      // Auto-assign page from Admin / Reporter
-      activePage = Math.min(Number(selectedReporter.defaultPage || a.defaultPage || 1), totalPages);
-      rebuildPageControls();
+      activeAdmin = a;
+      activeReporter = a.reporters[0] || { id: "r-def", name: `${a.name} Reporter`, defaultPage: a.defaultPage || 1 };
+      currentPage = Math.min(Number(activeReporter.defaultPage || a.defaultPage || 1), totalPages);
+      refreshPageSelectors();
       renderHierarchy();
-      renderPreview();
+      renderSheetPreview();
     };
 
-    window.pickReporter = function(id) {
-      const r = selectedAdmin.reporters.find(x => x.id === id);
+    window.selectReporter = function(id) {
+      const r = activeAdmin.reporters.find(x => x.id === id);
       if (!r) return;
-      selectedReporter = r;
-      // Auto-assign page from Reporter
-      activePage = Math.min(Number(r.defaultPage || 1), totalPages);
-      rebuildPageControls();
+      activeReporter = r;
+      currentPage = Math.min(Number(r.defaultPage || 1), totalPages);
+      refreshPageSelectors();
       renderHierarchy();
-      renderPreview();
+      renderSheetPreview();
     };
 
-    document.getElementById("topPaperSelect").onchange = (e) => window.pickPaper(e.target.value);
-    document.getElementById("topPageSelect").onchange = (e) => window.selectPage(e.target.value);
-    document.getElementById("newsPageSelect").onchange = (e) => window.selectPage(e.target.value);
+    document.getElementById("paperDropdown").onchange = (e) => window.selectPaper(e.target.value);
+    document.getElementById("pageDropdown").onchange = (e) => window.choosePage(e.target.value);
+    document.getElementById("newsPageDropdown").onchange = (e) => window.choosePage(e.target.value);
 
-    document.getElementById("addPaperBtn").onclick = () => {
-      const title = document.getElementById("newPaperName").value.trim();
+    document.getElementById("btnAddPaper").onclick = () => {
+      const title = document.getElementById("inputNewPaper").value.trim();
       if (!title) return;
-      const initials = title.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "NP";
-      const np = {
+      const badge = title.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "NP";
+      const created = {
         id: "p-" + Date.now(),
         title,
-        logoText: initials,
+        logo: badge,
         layout: "broadsheet",
-        admins: [{ id: "a-" + Date.now(), name: "Chief Admin", defaultPage: 1, reporters: [{ id: "r-" + Date.now(), name: "Main Reporter", defaultPage: 1 }] }]
+        admins: [{ id: "a-" + Date.now(), name: "Main Admin", defaultPage: 1, reporters: [{ id: "r-" + Date.now(), name: "Desk Reporter", defaultPage: 1 }] }]
       };
-      papers.push(np);
-      document.getElementById("newPaperName").value = "";
-      persistAll();
-      window.pickPaper(np.id);
+      papers.push(created);
+      document.getElementById("inputNewPaper").value = "";
+      saveState();
+      window.selectPaper(created.id);
     };
 
-    document.getElementById("addAdminBtn").onclick = () => {
-      const name = document.getElementById("newAdminName").value.trim();
-      const pg = Number(document.getElementById("newAdminPage").value || 1);
+    document.getElementById("btnAddAdmin").onclick = () => {
+      const name = document.getElementById("inputNewAdmin").value.trim();
+      const pg = Number(document.getElementById("selectAdminPage").value || 1);
       if (!name) return;
-      const na = {
+      const created = {
         id: "a-" + Date.now(),
         name,
         defaultPage: pg,
         reporters: [{ id: "r-" + Date.now(), name: `${name} Reporter`, defaultPage: pg }]
       };
-      selectedPaper.admins.push(na);
-      document.getElementById("newAdminName").value = "";
-      persistAll();
-      window.pickAdmin(na.id);
+      activePaper.admins.push(created);
+      document.getElementById("inputNewAdmin").value = "";
+      saveState();
+      window.selectAdmin(created.id);
     };
 
-    document.getElementById("addReporterBtn").onclick = () => {
-      const name = document.getElementById("newReporterName").value.trim();
-      const pg = Number(document.getElementById("newReporterPage").value || 1);
+    document.getElementById("btnAddReporter").onclick = () => {
+      const name = document.getElementById("inputNewReporter").value.trim();
+      const pg = Number(document.getElementById("selectReporterPage").value || 1);
       if (!name) return;
-      const nr = { id: "r-" + Date.now(), name, defaultPage: pg };
-      selectedAdmin.reporters.push(nr);
-      document.getElementById("newReporterName").value = "";
-      persistAll();
-      window.pickReporter(nr.id);
+      const created = { id: "r-" + Date.now(), name, defaultPage: pg };
+      activeAdmin.reporters.push(created);
+      document.getElementById("inputNewReporter").value = "";
+      saveState();
+      window.selectReporter(created.id);
     };
 
-    document.getElementById("saveLayoutBtn").onclick = () => {
-      selectedPaper.title = document.getElementById("cfgTitle").value.trim() || selectedPaper.title;
-      selectedPaper.logoText = document.getElementById("cfgLogoText").value.trim() || "NP";
-      selectedPaper.layout = document.getElementById("cfgLayoutStyle").value;
-      persistAll();
+    document.getElementById("btnSaveLayout").onclick = () => {
+      activePaper.title = document.getElementById("editPaperTitle").value.trim() || activePaper.title;
+      activePaper.logo = document.getElementById("editLogoBadge").value.trim() || "NP";
+      activePaper.layout = document.getElementById("editLayoutStyle").value;
+      saveState();
       renderHierarchy();
-      renderPreview();
-      showMsg("ok", `Saved layout (${selectedPaper.layout}) & logo for ${selectedPaper.title}.`);
+      renderSheetPreview();
+      showAlert("ok", `Saved title, logo, and ${activePaper.layout} layout for ${activePaper.title}.`);
     };
 
     async function publishStory() {
-      const title = document.getElementById("newsHeadline").value.trim();
-      const body = document.getElementById("newsBody").value.trim();
-      const pg = Number(document.getElementById("newsPageSelect").value || activePage || 1);
-      const sec = getPageSection(pg, totalPages);
+      const title = document.getElementById("newsTitleInput").value.trim();
+      const body = document.getElementById("newsBodyInput").value.trim();
+      const pg = Number(document.getElementById("newsPageDropdown").value || currentPage || 1);
+      const sec = getSectionName(pg, totalPages);
 
       if (!title && !body) {
-        showMsg("err", "Enter headline or news matter.");
+        showAlert("err", "Please enter a headline or news matter.");
         return;
       }
 
-      const item = {
+      const record = {
         id: Date.now(),
-        paperId: selectedPaper.id,
-        paperTitle: selectedPaper.title,
-        adminName: selectedAdmin.name,
-        reporterName: selectedReporter.name,
+        paperId: activePaper.id,
+        paperTitle: activePaper.title,
+        adminName: activeAdmin.name,
+        reporterName: activeReporter.name,
         page: pg,
         section: sec,
-        date: document.getElementById("topDate").value,
-        title: title || `${selectedPaper.title} — ${formatPageLabel(pg, totalPages)}`,
+        date: document.getElementById("editionDate").value,
+        title: title || `${activePaper.title} — ${formatPageTitle(pg, totalPages)}`,
         body: body || ""
       };
 
-      stories.unshift(item);
-      persistAll();
+      stories.unshift(record);
+      saveState();
 
       if (sb) {
         await sb.from("articles").insert([{
-          title: item.title,
-          body: `${item.body}\n[${item.paperTitle} | ${item.adminName} | ${item.reporterName} | Page ${item.page} (${item.section})]`,
-          page_number: item.page,
+          title: record.title,
+          body: `${record.body}\n[${record.paperTitle} | ${record.adminName} | ${record.reporterName} | Page ${record.page} (${record.section})]`,
+          page_number: record.page,
           total_pages: totalPages,
-          section: item.section,
+          section: record.section,
           status: "Published"
         }]);
       }
 
-      activePage = pg;
-      rebuildPageControls();
-      renderPreview();
-      document.getElementById("newsHeadline").value = "";
-      document.getElementById("newsBody").value = "";
-      showMsg("ok", `Auto-assigned to ${selectedPaper.title} → ${formatPageLabel(pg, totalPages)} under ${selectedAdmin.name}.`);
+      currentPage = pg;
+      refreshPageSelectors();
+      updateTopAndForm();
+      renderSheetPreview();
+      document.getElementById("newsTitleInput").value = "";
+      document.getElementById("newsBodyInput").value = "";
+      showAlert("ok", `Published to ${activePaper.title} → ${formatPageTitle(pg, totalPages)}.`);
     }
 
-    document.getElementById("publishNewsBtn").onclick = publishStory;
+    document.getElementById("btnPublishStory").onclick = publishStory;
     document.getElementById("topPublishBtn").onclick = publishStory;
-    document.getElementById("clearNewsBtn").onclick = () => {
-      document.getElementById("newsHeadline").value = "";
-      document.getElementById("newsBody").value = "";
+    document.getElementById("btnClearStory").onclick = () => {
+      document.getElementById("newsTitleInput").value = "";
+      document.getElementById("newsBodyInput").value = "";
     };
 
-    function renderPreview() {
-      const sec = getPageSection(activePage, totalPages);
-      document.getElementById("previewLogo").textContent = selectedPaper.logoText || "NP";
-      document.getElementById("previewPaperTitle").textContent = selectedPaper.title;
-      document.getElementById("previewMeta").textContent = `${formatPageLabel(activePage, totalPages)} • Layout: ${selectedPaper.layout}`;
-      document.getElementById("activePageRoleLabel").textContent = `Page ${activePage} • ${sec}`;
+    function renderSheetPreview() {
+      const sec = getSectionName(currentPage, totalPages);
+      document.getElementById("sheetLogo").textContent = activePaper.logo || "NP";
+      document.getElementById("sheetTitle").textContent = activePaper.title;
+      document.getElementById("sheetMeta").textContent = `${formatPageTitle(currentPage, totalPages)} • ${activePaper.layout}`;
+      document.getElementById("previewPageTag").textContent = `Page ${currentPage} • ${sec}`;
 
-      const slotsEl = document.getElementById("previewSlots");
-      slotsEl.className = `layout-grid layout-${selectedPaper.layout || "broadsheet"}`;
+      const slots = document.getElementById("sheetSlots");
+      slots.className = `slots-grid slots-${activePaper.layout || "broadsheet"}`;
 
-      const pageStories = stories.filter(s => s.paperId === selectedPaper.id && Number(s.page) === Number(activePage));
-      if (!pageStories.length) {
-        slotsEl.innerHTML = `
-          <div class="news-slot">
-            <div class="news-slot-title">Lead Slot — ${formatPageLabel(activePage, totalPages)}</div>
-            <div class="news-slot-meta">Admin: ${selectedAdmin.name} • Reporter: ${selectedReporter.name}</div>
-            <div class="news-slot-body">No news assigned to this page yet. Publish news to auto-populate this layout.</div>
+      const pageItems = stories.filter(s => s.paperId === activePaper.id && Number(s.page) === Number(currentPage));
+      if (!pageItems.length) {
+        slots.innerHTML = `
+          <div class="slot-box">
+            <div class="slot-title">${formatPageTitle(currentPage, totalPages)}</div>
+            <div class="slot-sub">Admin: ${activeAdmin.name} • Reporter: ${activeReporter.name}</div>
+            <div class="slot-text">No stories assigned to this page yet.</div>
           </div>
         `;
         return;
       }
 
-      slotsEl.innerHTML = pageStories.map(s => `
-        <div class="news-slot">
-          <div class="news-slot-title">${s.title}</div>
-          <div class="news-slot-meta">${s.adminName} → ${s.reporterName} • ${s.date}</div>
-          <div class="news-slot-body">${s.body}</div>
+      slots.innerHTML = pageItems.map(s => `
+        <div class="slot-box">
+          <div class="slot-title">${s.title}</div>
+          <div class="slot-sub">${s.adminName} → ${s.reporterName} • ${s.date}</div>
+          <div class="slot-text">${s.body}</div>
         </div>
       `).join("");
     }
 
-    rebuildPageControls();
+    refreshPageSelectors();
     renderHierarchy();
-    renderPreview();
+    renderSheetPreview();
   </script>
 </body>
 </html>
