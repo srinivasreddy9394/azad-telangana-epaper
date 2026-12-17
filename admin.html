@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AZAD TELANGANA — Super Admin Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mandali&family=Noto+Sans+Telugu:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -24,7 +27,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Noto Sans Telugu", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: "Noto Sans Telugu", "Mandali", system-ui, -apple-system, "Segoe UI", sans-serif;
       background: var(--main-bg);
       color: var(--ink);
       min-height: 100vh;
@@ -65,6 +68,22 @@
       font-weight: 700;
     }
 
+    .role-chip {
+      margin-top: 8px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #166534;
+      color: #dcfce7;
+    }
+
+    .role-chip.locked {
+      background: #991b1b;
+      color: #fee2e2;
+    }
+
     .nav-group {
       padding: 8px 0;
       border-bottom: 1px solid #1e293b;
@@ -85,14 +104,8 @@
       justify-content: space-between;
     }
 
-    .nav-btn:hover {
-      background: var(--sidebar-hover);
-    }
-
-    .nav-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
+    .nav-btn:hover { background: var(--sidebar-hover); }
+    .nav-btn.active { background: var(--primary); color: #ffffff; }
 
     .sub-menu {
       display: none;
@@ -100,9 +113,7 @@
       padding: 4px 0;
     }
 
-    .sub-menu.open {
-      display: block;
-    }
+    .sub-menu.open { display: block; }
 
     .sub-btn {
       width: 100%;
@@ -116,15 +127,8 @@
       display: block;
     }
 
-    .sub-btn:hover {
-      background: #24334d;
-      color: #ffffff;
-    }
-
-    .sub-btn.active {
-      color: var(--accent);
-      font-weight: 700;
-    }
+    .sub-btn:hover { background: #24334d; color: #ffffff; }
+    .sub-btn.active { color: var(--accent); font-weight: 700; }
 
     /* Right Workspace */
     .workspace {
@@ -204,6 +208,29 @@
       margin: 0 auto;
     }
 
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; min-height: auto; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .stat-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 20px; font-weight: 900; color: var(--ink); margin-top: 3px; }
+
     .grid-2 {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -212,8 +239,6 @@
     }
 
     @media (max-width: 900px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; min-height: auto; }
       .grid-2 { grid-template-columns: 1fr; }
     }
 
@@ -237,6 +262,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .hierarchy-chain {
@@ -277,14 +304,13 @@
       font-size: 13px;
     }
 
-    .entity-item:hover {
-      border-color: var(--primary);
-    }
+    .entity-item:hover { border-color: var(--primary); }
+    .entity-item.selected { background: #fef2f2; border-color: var(--primary); font-weight: 700; }
 
-    .entity-item.selected {
-      background: #fef2f2;
-      border-color: var(--primary);
-      font-weight: 700;
+    .inline-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .field-row {
@@ -294,8 +320,15 @@
       margin-bottom: 12px;
     }
 
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
     @media (max-width: 600px) {
-      .field-row { grid-template-columns: 1fr; }
+      .field-row, .field-row-3 { grid-template-columns: 1fr; }
     }
 
     label {
@@ -308,6 +341,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     input[type="date"],
     select,
     textarea {
@@ -320,10 +354,7 @@
       background: #ffffff;
     }
 
-    textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
+    textarea { min-height: 110px; resize: vertical; }
 
     .btn-red {
       background: var(--primary);
@@ -391,6 +422,17 @@
       font-family: system-ui, sans-serif;
       margin-top: 3px;
     }
+
+    .badge-status {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #dbeafe;
+      color: #1e40af;
+      margin-left: 6px;
+    }
   </style>
 </head>
 <body>
@@ -400,9 +442,10 @@
     <div class="sidebar-brand">
       <div class="te">ఆజాద్ తెలంగాణ</div>
       <div class="en">SUPER ADMIN DESK</div>
+      <div class="role-chip locked" id="sidebarRoleChip">🔒 Admin Locked</div>
     </div>
 
-    <!-- Dashboard with Hidden / Collapsible Sub-Options -->
+    <!-- Dashboard with Collapsible Sub-Options -->
     <div class="nav-group">
       <button type="button" class="nav-btn active" id="dashToggleBtn">
         <span>Dashboard</span>
@@ -413,7 +456,7 @@
         <button type="button" class="sub-btn" data-section="hierarchy">Newspapers → Admins → Reporters</button>
         <button type="button" class="sub-btn" data-section="editor">Paper Editing Desk</button>
         <button type="button" class="sub-btn" data-section="editions">Editions &amp; Archive</button>
-        <button type="button" class="sub-btn" data-section="roles">Roles &amp; Permissions</button>
+        <button type="button" class="sub-btn" data-section="roles">Super Admin &amp; Security</button>
       </div>
     </div>
 
@@ -435,6 +478,10 @@
         <span>Paper Editing</span>
         <span>›</span>
       </button>
+      <button type="button" class="nav-btn" data-section="roles">
+        <span>Admin Access / PIN</span>
+        <span>›</span>
+      </button>
     </div>
   </aside>
 
@@ -444,7 +491,7 @@
     <!-- TOP PAPER EDITING OPTIONS BAR -->
     <header class="top-editor-bar">
       <div class="context-pill" id="activeContextPill">
-        AZAD TELANGANA • Admin: Chief Admin • Reporter: Desk Reporter • Page 1
+        AZAD TELANGANA • Admin: State Desk Admin • Reporter: Siddipet Reporter • Page 1
       </div>
 
       <div class="top-edit-controls">
@@ -462,26 +509,48 @@
           <option value="4">Page 4</option>
           <option value="5">Page 5</option>
           <option value="6">Page 6</option>
-          <option value="8">Page 8</option>
+          <option value="7">Page 7 (Sports)</option>
+          <option value="8">Page 8 (Cinema)</option>
           <option value="10">Page 10</option>
           <option value="12">Page 12</option>
         </select>
 
         <button type="button" id="topBoldBtn" title="Add Emphasis">B</button>
+        <button type="button" id="topCleanBtn" title="Clean Matter & Add Place">Clean</button>
         <button type="button" id="topClearBtn">Clear</button>
         <button type="button" class="primary-action" id="topPublishBtn">Publish</button>
-        <a href="https://www.azadtelangana.in/" target="_blank" class="view-link">View E-Paper</a>
+        <a href="index.html" class="view-link">View E-Paper</a>
       </div>
     </header>
 
     <!-- MAIN CONTENT -->
     <main class="content-area">
 
+      <!-- OVERVIEW STATS -->
+      <section class="stats-grid" id="overviewSection">
+        <div class="stat-box">
+          <div class="stat-label">RNI Registration</div>
+          <div class="stat-val" style="font-size:15px;">TGTEL/26/A9252</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Published Articles</div>
+          <div class="stat-val" id="statArticlesCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Active Reporters</div>
+          <div class="stat-val" id="statReportersCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Saved Editions</div>
+          <div class="stat-val" id="statEditionsCount">0</div>
+        </div>
+      </section>
+
       <!-- 1. Newspapers -> Admins -> Reporters Chain -->
       <section class="card" id="hierarchySection">
         <div class="card-title">
           <span>Newspapers → Admins → Reporters &amp; Editing Chain</span>
-          <span style="font-size:12px; color:#475569;">Select any level to edit</span>
+          <span style="font-size:12px; color:#475569;">Select any level or add new reporter/desk</span>
         </div>
 
         <div class="hierarchy-chain">
@@ -495,12 +564,28 @@
           <div class="col-box">
             <h4>2. Admins List</h4>
             <div id="adminsList"></div>
+            <div class="inline-add-row">
+              <input type="text" id="newAdminName" placeholder="New Admin name..." />
+              <button type="button" class="btn-dark" id="addAdminBtn">+ Add</button>
+            </div>
           </div>
 
           <!-- Column 3: Reporters under selected Admin -->
           <div class="col-box">
             <h4>3. Reporters List &amp; Editing</h4>
             <div id="reportersList"></div>
+            <div class="inline-add-row">
+              <input type="text" id="newReporterName" placeholder="New Reporter..." />
+              <select id="newReporterPage" style="width:76px;">
+                <option value="1">P1</option>
+                <option value="2">P2</option>
+                <option value="3">P3</option>
+                <option value="4">P4</option>
+                <option value="7">P7</option>
+                <option value="8">P8</option>
+              </select>
+              <button type="button" class="btn-red" id="addReporterBtn">+ Add</button>
+            </div>
           </div>
         </div>
       </section>
@@ -513,7 +598,7 @@
             <span id="editorAssignedBadge" style="font-size:12px; color:#8b0000;"></span>
           </div>
 
-          <div class="field-row">
+          <div class="field-row-3">
             <div>
               <label for="editDate">Edition Date</label>
               <input type="date" id="editDate" />
@@ -527,16 +612,32 @@
                 <option value="4">Page 4</option>
                 <option value="5">Page 5</option>
                 <option value="6">Page 6</option>
-                <option value="8">Page 8</option>
+                <option value="7">Page 7 (Sports)</option>
+                <option value="8">Page 8 (Cinema)</option>
                 <option value="10">Page 10</option>
                 <option value="12">Page 12</option>
               </select>
             </div>
+            <div>
+              <label for="editStatus">Approval Status</label>
+              <select id="editStatus">
+                <option value="Published">Published</option>
+                <option value="Approved">Approved</option>
+                <option value="Pending">Pending Review</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
           </div>
 
-          <div style="margin-bottom:12px;">
-            <label for="editHeadline">Headline</label>
-            <input type="text" id="editHeadline" placeholder="Enter news headline..." />
+          <div class="field-row">
+            <div>
+              <label for="editPlace">Place Line (ఉదా: సిద్దిపేట:, హైదరాబాద్:)</label>
+              <input type="text" id="editPlace" placeholder="సిద్దిపేట:" />
+            </div>
+            <div>
+              <label for="editHeadline">Headline</label>
+              <input type="text" id="editHeadline" placeholder="Enter news headline..." />
+            </div>
           </div>
 
           <div style="margin-bottom:12px;">
@@ -546,6 +647,7 @@
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" class="btn-red" id="saveStoryBtn">Publish Story</button>
+            <button type="button" class="btn-dark" id="cleanMatterBtn">Clean Matter</button>
             <button type="button" class="btn-light" id="resetFormBtn">Reset</button>
           </div>
 
@@ -555,9 +657,71 @@
         <section class="card">
           <div class="card-title">
             <span>Published Items</span>
-            <button type="button" class="btn-light" id="refreshStoriesBtn">Refresh</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="filterPageSelect" style="width:auto; padding:5px 8px; font-size:12px;">
+                <option value="all">All Pages</option>
+                <option value="1">Page 1</option>
+                <option value="2">Page 2</option>
+                <option value="3">Page 3</option>
+                <option value="4">Page 4</option>
+                <option value="7">Page 7</option>
+                <option value="8">Page 8</option>
+              </select>
+              <button type="button" class="btn-light" id="refreshStoriesBtn">Refresh</button>
+            </div>
           </div>
           <div id="storiesContainer">Loading...</div>
+        </section>
+      </div>
+
+      <!-- 3. Editions & Archive + Super Admin Security -->
+      <div class="grid-2">
+        <section class="card" id="editionsSection">
+          <div class="card-title">
+            <span>Editions &amp; Archive</span>
+            <button type="button" class="btn-dark" id="saveEditionBtn">Save Edition Snapshot</button>
+          </div>
+
+          <div class="field-row-3">
+            <div>
+              <label for="edVolume">సంపుటి (Volume)</label>
+              <input type="text" id="edVolume" value="సంపుటి: 1" />
+            </div>
+            <div>
+              <label for="edIssue">సంచిక (Issue)</label>
+              <input type="text" id="edIssue" value="సంచిక: 44" />
+            </div>
+            <div>
+              <label for="edPrice">వెల (Price)</label>
+              <input type="text" id="edPrice" value="వెల : 8" />
+            </div>
+          </div>
+
+          <div id="editionsList"></div>
+        </section>
+
+        <section class="card" id="rolesSection">
+          <div class="card-title">
+            <span>Super Admin Access &amp; PIN Control</span>
+          </div>
+
+          <div class="field-row">
+            <div>
+              <label for="adminNameInput">Chief Editor / Super Admin</label>
+              <input type="text" id="adminNameInput" value="బద్దిపడిగ శ్రీనివాస్ రెడ్డి" />
+            </div>
+            <div>
+              <label for="adminPinInput">Admin PIN (Default: 9394)</label>
+              <input type="password" id="adminPinInput" placeholder="Enter PIN" />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-red" id="unlockAdminBtn">Unlock Super Admin</button>
+            <button type="button" class="btn-dark" id="setPinBtn">Update PIN</button>
+            <button type="button" class="btn-light" id="lockAdminBtn">Lock</button>
+            <button type="button" class="btn-light" id="exportJsonBtn">Export JSON</button>
+          </div>
         </section>
       </div>
 
@@ -569,8 +733,7 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuYXFhamVyaHNwY3Fmd3VzeGN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY0OTQ2NjksImV4cCI6MjA4MjA3MDY2OX0.9D7i936o_2g3vX0H9X8y7Z6W5v4U3t2S1r0Q9p8O7n6";
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    // Hierarchy Data: Newspaper -> Admins -> Reporters
-    const deskData = [
+    const DEFAULT_DESK = [
       {
         id: "azad",
         name: "AZAD TELANGANA",
@@ -609,15 +772,33 @@
       }
     ];
 
+    function loadDeskData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("azad_desk_hierarchy") || "null");
+        return Array.isArray(saved) && saved.length ? saved : DEFAULT_DESK;
+      } catch {
+        return DEFAULT_DESK;
+      }
+    }
+
+    function saveDeskData() {
+      localStorage.setItem("azad_desk_hierarchy", JSON.stringify(deskData));
+      updateStats();
+    }
+
+    let deskData = loadDeskData();
     let selectedPaper = deskData[0];
     let selectedAdmin = deskData[0].admins[0];
     let selectedReporter = deskData[0].admins[0].reporters[0];
+    let latestArticles = [];
 
     const todayStr = new Date().toISOString().split("T")[0];
     const topDateInput = document.getElementById("topDateInput");
     const editDate = document.getElementById("editDate");
     const topPageSelect = document.getElementById("topPageSelect");
     const editPage = document.getElementById("editPage");
+    const editStatus = document.getElementById("editStatus");
+    const editPlace = document.getElementById("editPlace");
     const topPaperSelect = document.getElementById("topPaperSelect");
     const editHeadline = document.getElementById("editHeadline");
     const editBody = document.getElementById("editBody");
@@ -625,11 +806,11 @@
     const editorAssignedBadge = document.getElementById("editorAssignedBadge");
     const statusBanner = document.getElementById("statusBanner");
     const storiesContainer = document.getElementById("storiesContainer");
+    const filterPageSelect = document.getElementById("filterPageSelect");
 
     topDateInput.value = todayStr;
     editDate.value = todayStr;
 
-    // Toggle hidden sub-menu under Dashboard
     const dashToggleBtn = document.getElementById("dashToggleBtn");
     const dashSubMenu = document.getElementById("dashSubMenu");
     const dashArrow = document.getElementById("dashArrow");
@@ -639,24 +820,98 @@
       dashArrow.textContent = isOpen ? "▼" : "▶";
     };
 
+    const sectionMap = {
+      overview: "overviewSection",
+      hierarchy: "hierarchySection",
+      editor: "editorSection",
+      editions: "editionsSection",
+      roles: "rolesSection"
+    };
+
+    function scrollToSection(key) {
+      const targetId = sectionMap[key];
+      if (targetId) {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
     document.querySelectorAll(".sub-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        const sec = btn.dataset.section;
-        if (sec === "hierarchy") {
-          document.getElementById("hierarchySection").scrollIntoView({ behavior: "smooth" });
-        } else if (sec === "editor" || sec === "editions") {
-          document.getElementById("editorSection").scrollIntoView({ behavior: "smooth" });
-        }
+        scrollToSection(btn.dataset.section);
       };
     });
+
+    document.querySelectorAll(".nav-group .nav-btn[data-section]").forEach(btn => {
+      btn.onclick = () => scrollToSection(btn.dataset.section);
+    });
+
+    function getAdminPin() {
+      return localStorage.getItem("azad_admin_pin") || "9394";
+    }
+
+    function isUnlocked() {
+      return sessionStorage.getItem("azad_admin_unlocked") === "true";
+    }
+
+    function refreshAdminChip() {
+      const chip = document.getElementById("sidebarRoleChip");
+      if (!chip) return;
+      if (isUnlocked()) {
+        chip.textContent = "👑 Super Admin Active";
+        chip.classList.remove("locked");
+      } else {
+        chip.textContent = "🔒 Admin Locked";
+        chip.classList.add("locked");
+      }
+    }
+
+    document.getElementById("unlockAdminBtn").onclick = () => {
+      const entered = (document.getElementById("adminPinInput").value || "").trim();
+      if (entered !== getAdminPin()) {
+        showBanner("err", "Invalid PIN. Default PIN is 9394.");
+        return;
+      }
+      sessionStorage.setItem("azad_admin_unlocked", "true");
+      refreshAdminChip();
+      showBanner("ok", "Super Admin unlocked successfully.");
+    };
+
+    document.getElementById("setPinBtn").onclick = () => {
+      const next = (document.getElementById("adminPinInput").value || "").trim();
+      if (next.length < 4) {
+        showBanner("err", "Enter at least 4 digits for the new PIN.");
+        return;
+      }
+      localStorage.setItem("azad_admin_pin", next);
+      showBanner("ok", "New Super Admin PIN updated.");
+    };
+
+    document.getElementById("lockAdminBtn").onclick = () => {
+      sessionStorage.removeItem("azad_admin_unlocked");
+      refreshAdminChip();
+      showBanner("ok", "Super Admin locked.");
+    };
+
+    function updateStats() {
+      document.getElementById("statArticlesCount").textContent = String(latestArticles.length);
+      const totalReporters = deskData.reduce(
+        (sum, p) => sum + p.admins.reduce((aSum, a) => aSum + a.reporters.length, 0),
+        0
+      );
+      document.getElementById("statReportersCount").textContent = String(totalReporters);
+      const editions = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
+      document.getElementById("statEditionsCount").textContent = String(editions.length);
+    }
 
     function updateContextUI() {
       const pageVal = editPage.value || "1";
       activeContextPill.textContent = `${selectedPaper.name} • ${selectedAdmin.name} • ${selectedReporter.name} • Page ${pageVal}`;
       editorAssignedBadge.textContent = `${selectedReporter.name} (${selectedAdmin.name})`;
       topPaperSelect.value = selectedPaper.name;
+      updateStats();
     }
 
     function renderHierarchy() {
@@ -722,19 +977,43 @@
       document.getElementById("editorSection").scrollIntoView({ behavior: "smooth" });
     };
 
-    // Sync Top Bar & Editor controls
+    document.getElementById("addAdminBtn").onclick = () => {
+      const name = (document.getElementById("newAdminName").value || "").trim();
+      if (!name) return;
+      const newAdm = {
+        id: "adm-" + Date.now(),
+        name,
+        reporters: [{ id: "rep-" + Date.now(), name: `${name} Reporter`, defaultPage: "1" }]
+      };
+      selectedPaper.admins.push(newAdm);
+      selectedAdmin = newAdm;
+      selectedReporter = newAdm.reporters[0];
+      document.getElementById("newAdminName").value = "";
+      saveDeskData();
+      renderHierarchy();
+    };
+
+    document.getElementById("addReporterBtn").onclick = () => {
+      const name = (document.getElementById("newReporterName").value || "").trim();
+      const pg = document.getElementById("newReporterPage").value || "1";
+      if (!name) return;
+      const newRep = { id: "rep-" + Date.now(), name, defaultPage: pg };
+      selectedAdmin.reporters.push(newRep);
+      selectedReporter = newRep;
+      editPage.value = pg;
+      topPageSelect.value = pg;
+      document.getElementById("newReporterName").value = "";
+      saveDeskData();
+      renderHierarchy();
+    };
+
     topPaperSelect.onchange = () => {
       const found = deskData.find(p => p.name === topPaperSelect.value);
       if (found) window.selectPaper(found.id);
     };
 
-    topDateInput.onchange = () => {
-      editDate.value = topDateInput.value;
-    };
-
-    editDate.onchange = () => {
-      topDateInput.value = editDate.value;
-    };
+    topDateInput.onchange = () => { editDate.value = topDateInput.value; };
+    editDate.onchange = () => { topDateInput.value = editDate.value; };
 
     topPageSelect.onchange = () => {
       editPage.value = topPageSelect.value;
@@ -750,12 +1029,31 @@
       editHeadline.value = editHeadline.value.trim() ? `★ ${editHeadline.value.trim()}` : "";
     };
 
+    function cleanNewsMatter() {
+      const place = (editPlace.value || "").trim();
+      const cleanedBody = (editBody.value || "")
+        .replace(/\.{2,}/g, ".")
+        .replace(/([.,!?])([^\s0-9"”’])/g, "$1 $2")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+      if (place && cleanedBody && !cleanedBody.startsWith(place)) {
+        editBody.value = `${place} ${cleanedBody}`;
+      } else {
+        editBody.value = cleanedBody;
+      }
+      showBanner("ok", "News matter cleaned.");
+    }
+
+    document.getElementById("cleanMatterBtn").onclick = cleanNewsMatter;
+    document.getElementById("topCleanBtn").onclick = cleanNewsMatter;
+
     function showBanner(type, text) {
       statusBanner.className = "status-banner " + type;
       statusBanner.textContent = text;
     }
 
     function clearEditor() {
+      editPlace.value = "";
       editHeadline.value = "";
       editBody.value = "";
       statusBanner.className = "status-banner";
@@ -767,15 +1065,21 @@
     async function publishStory() {
       const rawTitle = editHeadline.value.trim();
       const rawBody = editBody.value.trim();
+      const placePrefix = editPlace.value.trim();
+      const stVal = editStatus.value || "Published";
+
       if (!rawTitle && !rawBody) {
         showBanner("err", "Please enter headline or news matter.");
         return;
       }
 
       const finalTitle = rawTitle || `${selectedPaper.name} — Page ${editPage.value}`;
-      const finalBody = rawBody
-        ? `${rawBody}\n[${selectedPaper.name} | ${selectedAdmin.name} | ${selectedReporter.name} | ${editDate.value} | Page ${editPage.value}]`
-        : `[${selectedPaper.name} | ${selectedAdmin.name} | ${selectedReporter.name} | ${editDate.value} | Page ${editPage.value}]`;
+      const bodyCore = placePrefix && rawBody && !rawBody.startsWith(placePrefix)
+        ? `${placePrefix} ${rawBody}`
+        : rawBody;
+
+      const metaTag = `[${selectedPaper.name} | ${selectedAdmin.name} | ${selectedReporter.name} | ${editDate.value} | Page ${editPage.value} | Status: ${stVal}]`;
+      const finalBody = bodyCore ? `${bodyCore}\n${metaTag}` : metaTag;
 
       if (!sb) {
         showBanner("err", "Supabase client not initialized.");
@@ -786,7 +1090,7 @@
       if (error) {
         showBanner("err", error.message);
       } else {
-        showBanner("ok", `Published under ${selectedPaper.name} → ${selectedReporter.name}`);
+        showBanner("ok", `Published (${stVal}) under ${selectedPaper.name} → ${selectedReporter.name}`);
         clearEditor();
         loadStories();
       }
@@ -795,6 +1099,16 @@
     document.getElementById("saveStoryBtn").onclick = publishStory;
     document.getElementById("topPublishBtn").onclick = publishStory;
     document.getElementById("refreshStoriesBtn").onclick = loadStories;
+    filterPageSelect.onchange = () => renderStoriesList();
+
+    window.loadStoryIntoEditor = function(id) {
+      const item = latestArticles.find(x => String(x.id) === String(id));
+      if (!item) return;
+      editHeadline.value = item.title || "";
+      editBody.value = (item.body || "").replace(/\n\[[^\]]+\]$/, "").trim();
+      document.getElementById("editorSection").scrollIntoView({ behavior: "smooth" });
+      showBanner("ok", `Loaded "${item.title}" into editor.`);
+    };
 
     window.removeStory = async function(id) {
       if (!sb) return;
@@ -806,6 +1120,31 @@
       }
     };
 
+    function renderStoriesList() {
+      const pgFilter = filterPageSelect.value;
+      const rows = pgFilter === "all"
+        ? latestArticles
+        : latestArticles.filter(item => (item.body || "").includes(`Page ${pgFilter}`));
+
+      if (!rows.length) {
+        storiesContainer.innerHTML = `<div style="font-size:13px; color:#64748b;">No matching stories found.</div>`;
+        return;
+      }
+
+      storiesContainer.innerHTML = rows.map(item => `
+        <div class="story-card">
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; font-size:14px;">${item.title || ""} <span class="badge-status">#${item.id}</span></div>
+            <div class="story-meta">${(item.body || "").slice(0, 150)}</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="btn-light" onclick="loadStoryIntoEditor(${item.id})">Edit</button>
+            <button type="button" class="btn-light" onclick="removeStory(${item.id})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
     async function loadStories() {
       if (!sb) {
         storiesContainer.innerHTML = `<div style="font-size:13px; color:#64748b;">Supabase not connected.</div>`;
@@ -815,29 +1154,76 @@
         .from("articles")
         .select("*")
         .order("id", { ascending: false })
-        .limit(20);
+        .limit(30);
 
       if (error) {
         storiesContainer.innerHTML = `<div style="font-size:13px; color:#991b1b;">${error.message}</div>`;
         return;
       }
-      if (!data || !data.length) {
-        storiesContainer.innerHTML = `<div style="font-size:13px; color:#64748b;">No published stories yet.</div>`;
+      latestArticles = data || [];
+      updateStats();
+      renderStoriesList();
+    }
+
+    function renderEditions() {
+      const box = document.getElementById("editionsList");
+      const list = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
+      if (!list.length) {
+        box.innerHTML = `<div style="font-size:12.5px; color:#64748b;">No edition snapshots saved yet.</div>`;
         return;
       }
-
-      storiesContainer.innerHTML = data.map(item => `
+      box.innerHTML = list.map((ed, idx) => `
         <div class="story-card">
           <div>
-            <div style="font-weight:700; font-size:14px;">${item.title || ""}</div>
-            <div class="story-meta">${(item.body || "").slice(0, 140)}</div>
+            <div style="font-weight:700; font-size:13px;">${ed.date} — ${ed.volume} | ${ed.issue} | ${ed.price}</div>
+            <div class="story-meta">Stories count: ${ed.articlesCount} • Saved: ${ed.savedAt}</div>
           </div>
-          <button type="button" class="btn-light" onclick="removeStory(${item.id})">Delete</button>
+          <button type="button" class="btn-light" onclick="deleteEdition(${idx})">Remove</button>
         </div>
       `).join("");
     }
 
+    document.getElementById("saveEditionBtn").onclick = () => {
+      const list = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
+      list.unshift({
+        date: editDate.value || todayStr,
+        volume: document.getElementById("edVolume").value.trim(),
+        issue: document.getElementById("edIssue").value.trim(),
+        price: document.getElementById("edPrice").value.trim(),
+        articlesCount: latestArticles.length,
+        savedAt: new Date().toLocaleTimeString()
+      });
+      localStorage.setItem("azad_saved_editions", JSON.stringify(list.slice(0, 20)));
+      renderEditions();
+      updateStats();
+      showBanner("ok", "Edition snapshot saved.");
+    };
+
+    window.deleteEdition = function(idx) {
+      const list = JSON.parse(localStorage.getItem("azad_saved_editions") || "[]");
+      list.splice(idx, 1);
+      localStorage.setItem("azad_saved_editions", JSON.stringify(list));
+      renderEditions();
+      updateStats();
+    };
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const payload = {
+        rni: "TGTEL/26/A9252",
+        exportedAt: new Date().toISOString(),
+        deskData,
+        articles: latestArticles
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `azad_telangana_backup_${editDate.value || todayStr}.json`;
+      a.click();
+    };
+
+    refreshAdminChip();
     renderHierarchy();
+    renderEditions();
     loadStories();
   </script>
 </body>
